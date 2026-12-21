@@ -1,109 +1,77 @@
-# GSO Equipment Inventory System
+# GSO Equipment Inventory & Borrowing System
 
-A lightweight equipment borrowing and inventory management application for Trimex Colleges Inc. The project uses a static HTML/CSS/JavaScript frontend and a PHP/MySQL API.
+A web-based General Services Office (GSO) Equipment Inventory and Borrowing Management System built from scratch for **Trimex Colleges Inc.** using modular **PHP 8 + MySQL (PDO)** and **Vanilla HTML/CSS/ES6 JavaScript**.
 
-## Features
+## Aligned Objectives & Scope
 
-- Admin and staff authentication
-- Admin creation of staff accounts
-- Equipment catalog search and condition filtering
-- Inventory item creation with stock and reorder information
-- Staff inventory encoding and stock checking
-- Equipment borrowing requests, borrowing history, notifications, purchase orders, reports, and account settings
+1. **Add, Edit, Mark Obsolete & Delete Inventory Items** — Full MySQL CRUD with beginning inventory, reorder levels, stock tracking, obsolete flagging, and permanent deletion of obsolete/unused items.
+2. **Live Search & Filtering** — Real-time search across equipment (name, code, category, location), borrowing records, and user accounts.
+3. **Admin & User Management** — Role-based access control for **Admin**, **Staff**, **Faculty**, and **Student** accounts, with full Admin CRUD (view, create, update, activate/deactivate, delete).
+4. **Borrowing & Return Monitoring** — Complete transaction lifecycle: request submission, admin/staff approval & release, live stock deduction, overdue detection, return recording with condition tracking, and automatic stock restoration.
+5. **Email Notifications** — Built-in SMTP mailer (TLS/SSL/AUTH LOGIN) configurable from the Admin panel, plus a persistent **Email Outbox Log** with HTML preview for local testing and defense demos. Triggers automated emails on registration, borrowing submission, approval/release, rejection, return confirmation, and overdue reminders.
+6. **Public Web Registration & Login** — Students and faculty can register directly on the web portal and log in using their email address or ID number.
+7. **Inventory & Borrowing Reports** — Database-backed Inventory Stock Register, condition breakdown, Low-Stock/Reorder list, Obsolete Equipment list, Borrowing & Return activity report, formal print layout, and CSV exports.
+
+> **Delimitations respected:** Browser-only web application, email-only notifications (no SMS), no Purchase Orders / financial payment processing / payroll, and scoped strictly to Trimex Colleges Inc. General Services Office inventory.
 
 ## Requirements
 
-- XAMPP for Windows
-- Apache and MySQL running in the XAMPP Control Panel
-- PHP with the PDO MySQL extension enabled
+- XAMPP for Windows (Apache + MySQL + PHP 8.x with PDO MySQL)
+- Modern web browser
 
-The default database connection uses MySQL at `127.0.0.1` with user `root` and an empty password. Change the connection settings in `api.php` before deploying outside a local development environment.
+## Quick Start (XAMPP)
 
-## Run Locally
+1. Place the project folder inside `C:\xampp\htdocs\GSO\GSO2\GSOinventory`.
+2. Start **Apache** and **MySQL** in the XAMPP Control Panel.
+3. Open `http://localhost/GSO/GSO2/GSOinventory/` in your browser.
+4. On the first API call, the backend automatically creates/migrates the `gsoinventory` database, tables, default accounts, and sample equipment items.
 
-1. Place the project in `C:\xampp\htdocs\inventoryGSO\GSOinventory`.
-2. Start Apache and MySQL from the XAMPP Control Panel.
-3. Open `http://localhost/inventoryGSO/GSOinventory/` in a browser.
-4. On the first API request, the application creates the `gsoinventory` database, required tables, and default accounts.
+## Default Accounts (Password: `dikoalam`)
 
-Do not open `index.html` directly when using database-backed login, staff accounts, or inventory records. Those features require Apache/PHP and MySQL.
+| Role | Name | Email | ID Number |
+| --- | --- | --- | --- |
+| **Admin** | Mhel Palermo | `mhelpalermo90@gmail.com` | `GSO-ADMIN-001` |
+| **Staff** | Maria Santos | `maria.santos@trimex.edu.ph` | `GSO-2026-001` |
+| **Faculty** | Prof. Carlos Reyes | `carlos.reyes@trimex.edu.ph` | `FAC-2026-001` |
+| **Student** | Juan Dela Cruz | `juan.delacruz@trimex.edu.ph` | `STU-2026-001` |
 
-## Default Accounts
+## Project Structure
 
-| Role | Login | Password |
-| --- | --- | --- |
-| Admin | `mhelpalermo90@gmail.com` | `dikoalam` |
-| Staff | `maria.santos@trimex.edu.ph` or `GSO-2026-001` | `dikoalam` |
+```text
+GSOinventory/
+├── index.html                    # Main web interface (Auth Portal + Role-Based Dashboard)
+├── api.php                       # JSON API front controller
+├── backend/
+│   ├── config.php                # Database & default mail configuration
+│   ├── database.php              # PDO connection, auto-schema migration & seeding
+│   ├── helpers.php               # Sessions, RBAC helpers, JSON responses, notifications
+│   ├── mailer.php                # Built-in SMTP client (STARTTLS/SSL) + Email Outbox Logger
+│   └── handlers/
+│       ├── auth.php              # Login, public registration, logout, profile & password
+│       ├── users.php             # Admin CRUD for Admins, Staff, Faculty & Students
+│       ├── items.php             # Inventory CRUD, search/filter, obsolete & delete
+│       ├── borrowings.php        # Dashboard stats, request/approve/release/return/remind
+│       ├── reports.php           # Live Inventory & Borrowing reports + CSV downloads
+│       └── notifications.php     # In-app notifications, Email Logs & SMTP settings
+└── assets/
+    ├── css/styles.css            # Responsive institutional styling & formal print layout
+    └── js/
+        ├── api.js                # Shared API client, state & UI utilities
+        ├── auth.js               # Login, Registration & Account Settings
+        ├── catalog.js            # Inventory Catalog & Item Management
+        ├── borrowings.js         # Borrowing Requests, Approvals & Returns
+        ├── users.js              # Admin User Management
+        ├── reports.js            # Inventory & Borrowing Reports
+        ├── notifications.js      # Notifications, Email Preview & SMTP Settings
+        └── app.js                # Router, RBAC navigation & Dashboard
+```
 
-The Admin can create additional staff accounts from **Staff Accounts**. A staff user can sign in with either their email address or employee ID.
+## Configuring Real SMTP Email Delivery
 
-## Inventory Records
+By default, every email notification is rendered and saved in **Notifications & Email → Email Outbox Logs** (Admin view) so demos and local testing work without an internet mail relay.
 
-The **Browse Equipment** page lets an Admin add an item with these inventory-register fields:
-
-- Description and item code
-- Unit and storage location
-- Item condition
-- Beginning inventory
-- Reorder level and reorder quantity
-- Reorder date
-- Calculated total reorder, total out, and total stock
-
-For a newly created item, total stock is calculated as:
-
-$$\text{Total Stock} = \text{Beginning Inventory} + \text{Reorder Quantity}$$
-
-New inventory items are stored in MySQL and are loaded again when the catalog is refreshed. Total out begins at `0` for a new record.
-
-## Borrowing Email Verification
-
-Borrowers must enter an email address when submitting a borrowing request. The API creates a pending request and emails a single-use verification link that expires after 30 minutes. Opening the link verifies the request and sends a confirmation notification; verified requests remain pending for administrative approval.
-
-Email delivery uses PHP's `mail()` function with the sender `no-reply@trimex.edu.ph`. Configure a working SMTP relay or sendmail-compatible service in XAMPP's `php.ini` before using this feature outside of development. If PHP cannot send the verification email, the request is not retained.
-
-## Roles
-
-**Admin** has access to all dashboard sections, including staff account creation and inventory management.
-
-**Staff** has inventory encoding and stock-check access. The Admin account management area is hidden for staff sessions.
-
-## API
-
-All API responses are JSON. The API entry point is `api.php`.
-
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| `GET` | `api.php?action=health` | Check database availability |
-| `POST` | `api.php?action=login` | Sign in with `identity` and `password` |
-| `GET` | `api.php?action=items` | List saved inventory items |
-| `POST` | `api.php?action=items` | Create an inventory item |
-| `POST` | `api.php?action=staff` | Create a staff account |
-| `POST` | `api.php?action=borrowing-request` | Create a pending borrowing request and send a verification email |
-| `POST` | `api.php?action=verify-borrowing` | Verify a borrowing request token |
-
-The login endpoint accepts an email address or employee ID in the `identity` field. Staff account creation requires a unique email, a unique employee ID, and a password of at least eight characters.
-
-## Data Storage
-
-| Table | Purpose |
-| --- | --- |
-| `users` | Admin and staff user details with password hashes |
-| `inventory_items` | Item identity, location, condition, stock, reorder, and inventory values |
-| `borrowing_requests` | Pending and verified borrowing requests with hashed, expiring verification tokens |
-
-The API checks for and adds newer inventory columns when it starts, so an existing local `inventory_items` table can be updated without a manual migration.
-
-## Project Files
-
-| File | Purpose |
-| --- | --- |
-| `index.html` | Application markup and interface views |
-| `styles.css` | Responsive visual styling |
-| `app.js` | Client-side interactions, view routing, API requests, and catalog rendering |
-| `api.php` | PHP API, database initialization, authentication, and persistence |
-
-## Development Notes
-
-Some dashboard interactions, such as borrowing requests, notifications, purchase orders, reports, and account settings, are currently maintained in the browser for the active session. Authentication, staff accounts, and added inventory items use the database API.
-
-The **Reset demo credentials** button only clears browser `localStorage`; it does not remove records from the MySQL database.
+To send live emails (e.g., via Gmail App Password):
+1. Sign in as **Admin**.
+2. Go to **Notifications & Email → SMTP Email Settings**.
+3. Enable **live SMTP email delivery**, enter `smtp.gmail.com`, port `587`, `STARTTLS`, your Gmail address, and your Google App Password.
+4. Click **Save SMTP Settings** and use **Send Test Email** to verify delivery.

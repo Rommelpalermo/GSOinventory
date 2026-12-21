@@ -3,289 +3,1037 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GSO Equipment | Dashboard</title>
+    <title>Trimex GSO | Equipment Inventory &amp; Borrowing System</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/css/styles.css" />
   </head>
   <body>
-    <section class="login-screen" id="loginScreen">
-      <form class="login-card" id="loginForm">
-        <div><h1>GSO Equipment</h1><p>Trimex Colleges Inc.</p></div>
-        <label>Email or Employee ID<input id="loginIdentity" required autocomplete="username" placeholder="Enter your email or employee ID" /></label>
-        <label>Password<input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Enter your password" /></label>
-        <p class="login-error" id="loginError" hidden>Incorrect account details or password.</p>
-        <p id="verificationNotice" hidden></p>
-        <button type="submit"><i data-lucide="log-in"></i>Sign In</button>
-        <button class="reset-credentials" id="resetCredentials" type="button">Reset demo credentials</button>
-        <p class="login-hint">Admin: mhelpalermo90@gmail.com<br />Default password: dikoalam</p>
-      </form>
+    <!-- ================= AUTH PORTAL (LOGIN + PUBLIC REGISTRATION) ================= -->
+    <section class="auth-screen" id="authScreen">
+      <div class="auth-wrapper">
+        <div class="auth-brand-panel">
+          <div class="auth-logo">
+            <span class="logo-badge"><i data-lucide="boxes"></i></span>
+            <div>
+              <strong>GSO Equipment</strong>
+              <small>Trimex Colleges Inc.</small>
+            </div>
+          </div>
+          <h1>General Services Office Inventory System</h1>
+          <p class="auth-lead">
+            Centralized online inventory management and equipment borrowing for Trimex Colleges Inc. administrators, GSO staff, faculty members, and students.
+          </p>
+          <ul class="auth-highlights">
+            <li><i data-lucide="check-circle-2"></i>Real-time equipment catalog &amp; live search</li>
+            <li><i data-lucide="check-circle-2"></i>Online borrowing, approvals &amp; return tracking</li>
+            <li><i data-lucide="check-circle-2"></i>Automated email notifications &amp; overdue alerts</li>
+            <li><i data-lucide="check-circle-2"></i>Printable &amp; exportable inventory reports</li>
+          </ul>
+          <div class="demo-accounts-box">
+            <p class="demo-title">Quick Demo Login (Password: <code>dikoalam</code>)</p>
+            <div class="demo-chips">
+              <button type="button" class="demo-chip" data-email="mhelpalermo90@gmail.com">Admin</button>
+              <button type="button" class="demo-chip" data-email="maria.santos@trimex.edu.ph">Staff</button>
+              <button type="button" class="demo-chip" data-email="carlos.reyes@trimex.edu.ph">Faculty</button>
+              <button type="button" class="demo-chip" data-email="juan.delacruz@trimex.edu.ph">Student</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-form-panel">
+          <div class="auth-tabs" role="tablist">
+            <button type="button" class="auth-tab active" data-auth-tab="login">Sign In</button>
+            <button type="button" class="auth-tab" data-auth-tab="register">Register Account</button>
+          </div>
+
+          <!-- Login Form -->
+          <form class="auth-form" id="loginForm">
+            <div class="auth-form-header">
+              <h2>Welcome back</h2>
+              <p>Sign in with your Trimex email address or Student/Employee ID.</p>
+            </div>
+            <label class="field">
+              <span>Email or ID Number *</span>
+              <input id="loginIdentity" type="text" required autocomplete="username" placeholder="e.g., mhelpalermo90@gmail.com or STU-2026-001" />
+            </label>
+            <label class="field">
+              <span>Password *</span>
+              <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Enter your password" />
+            </label>
+            <p class="form-alert error" id="loginError" hidden></p>
+            <button class="btn btn-primary btn-block" type="submit">
+              <i data-lucide="log-in"></i>Sign In
+            </button>
+          </form>
+
+          <!-- Public Student / Faculty Registration Form -->
+          <form class="auth-form" id="registerForm" hidden>
+            <div class="auth-form-header">
+              <h2>Create Borrower Account</h2>
+              <p>Register as a Trimex Colleges Inc. Student or Faculty member.</p>
+            </div>
+            <div class="field-row">
+              <label class="field">
+                <span>Full Name *</span>
+                <input id="regName" type="text" required placeholder="e.g., Ana Marie Santos" />
+              </label>
+              <label class="field">
+                <span>Account Type *</span>
+                <select id="regRole" required>
+                  <option value="student">Student</option>
+                  <option value="faculty">Faculty Member</option>
+                </select>
+              </label>
+            </div>
+            <div class="field-row">
+              <label class="field">
+                <span>Student / Faculty ID *</span>
+                <input id="regEmployeeId" type="text" required placeholder="e.g., STU-2026-045" />
+              </label>
+              <label class="field">
+                <span>Contact Number</span>
+                <input id="regContact" type="tel" placeholder="e.g., 0917-123-4567" />
+              </label>
+            </div>
+            <label class="field">
+              <span>Email Address *</span>
+              <input id="regEmail" type="email" required autocomplete="email" placeholder="name@trimex.edu.ph" />
+            </label>
+            <label class="field">
+              <span>Department / Course *</span>
+              <input id="regDepartment" type="text" required placeholder="e.g., BS Information Technology / CCS" />
+            </label>
+            <div class="field-row">
+              <label class="field">
+                <span>Password *</span>
+                <input id="regPassword" type="password" minlength="8" required autocomplete="new-password" placeholder="Min. 8 characters" />
+              </label>
+              <label class="field">
+                <span>Confirm Password *</span>
+                <input id="regConfirmPassword" type="password" minlength="8" required autocomplete="new-password" placeholder="Re-enter password" />
+              </label>
+            </div>
+            <p class="form-alert error" id="registerError" hidden></p>
+            <button class="btn btn-primary btn-block" type="submit">
+              <i data-lucide="user-plus"></i>Register &amp; Sign In
+            </button>
+          </form>
+        </div>
+      </div>
     </section>
+
+    <!-- ================= MAIN APPLICATION SHELL ================= -->
     <div class="app-shell" id="appShell" hidden>
       <aside class="sidebar" id="sidebar">
-        <div class="brand">
-          <span><strong>GSO Equipment</strong><small>Trimex Colleges Inc.</small></span>
+        <div class="sidebar-brand">
+          <span class="logo-badge sm"><i data-lucide="boxes"></i></span>
+          <div>
+            <strong>GSO Inventory</strong>
+            <small>Trimex Colleges Inc.</small>
+          </div>
+          <button class="icon-btn mobile-close" id="sidebarClose" type="button" aria-label="Close sidebar">
+            <i data-lucide="x"></i>
+          </button>
         </div>
-        <nav class="nav-list" aria-label="Main navigation">
-          <a class="nav-item active" href="#dashboard"><i data-lucide="layout-dashboard"></i>Dashboard</a>
-          <a class="nav-item" href="#browse"><i data-lucide="search"></i>Browse Equipment</a>
-          <a class="nav-item" href="#borrowings"><i data-lucide="clipboard-list"></i>My Borrowings</a>
-          <a class="nav-item" href="#request"><i data-lucide="send"></i>Request Equipment</a>
-          <a class="nav-item" href="#purchaseOrders"><i data-lucide="shopping-cart"></i>Purchase Orders</a>
-          <a class="nav-item" href="#reports"><i data-lucide="chart-no-axes-combined"></i>Reports</a>
-          <a class="nav-item" href="#staffAccounts"><i data-lucide="users-round"></i>Staff Accounts</a>
-          <a class="nav-item" href="#notifications"><i data-lucide="bell"></i>Notifications<span class="nav-badge" id="notificationBadge" hidden>0</span></a>
-          <a class="nav-item" href="#history"><i data-lucide="history"></i>Borrowing History</a>
-          <a class="nav-item" href="#settings"><i data-lucide="settings"></i>Account Settings</a>
-        </nav>
-        <button class="sign-out" type="button"><i data-lucide="log-out"></i>Sign Out</button>
-      </aside>
 
-      <main class="main-content" id="dashboard">
+        <nav class="nav-list" id="navList" aria-label="Main navigation">
+          <a class="nav-item active" href="#dashboard" data-view="dashboard" data-roles="admin,staff,faculty,student">
+            <i data-lucide="layout-dashboard"></i><span>Dashboard</span>
+          </a>
+          <a class="nav-item" href="#catalog" data-view="catalog" data-roles="admin,staff,faculty,student">
+            <i data-lucide="package-search"></i><span id="navCatalogLabel">Equipment Catalog</span>
+          </a>
+          <a class="nav-item" href="#borrowings" data-view="borrowings" data-roles="admin,staff,faculty,student">
+            <i data-lucide="clipboard-list"></i><span id="navBorrowingsLabel">Borrowing &amp; Returns</span>
+          </a>
+          <a class="nav-item" href="#request" data-view="request" data-roles="admin,staff,faculty,student">
+            <i data-lucide="send"></i><span>Request Equipment</span>
+          </a>
+          <a class="nav-item" href="#users" data-view="users" data-roles="admin">
+            <i data-lucide="users"></i><span>Manage Users</span>
+          </a>
+          <a class="nav-item" href="#reports" data-view="reports" data-roles="admin,staff">
+            <i data-lucide="file-spreadsheet"></i><span>Inventory Reports</span>
+          </a>
+          <a class="nav-item" href="#notifications" data-view="notifications" data-roles="admin,staff,faculty,student">
+            <i data-lucide="bell"></i><span>Notifications &amp; Email</span>
+            <span class="nav-badge" id="navUnreadBadge" hidden>0</span>
+          </a>
+          <a class="nav-item" href="#settings" data-view="settings" data-roles="admin,staff,faculty,student">
+            <i data-lucide="settings"></i><span>Account Settings</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-user">
+            <span class="avatar" id="sidebarAvatar">M</span>
+            <div class="sidebar-user-meta">
+              <strong id="sidebarUserName">Mhel Palermo</strong>
+              <small id="sidebarUserRole">Admin</small>
+            </div>
+          </div>
+          <button class="btn btn-ghost btn-block sign-out-btn" id="signOutBtn" type="button">
+            <i data-lucide="log-out"></i>Sign Out
+          </button>
+        </div>
+      </aside>
+      <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+      <div class="main-area">
         <header class="topbar">
-          <button class="menu-toggle" id="menuToggle" aria-label="Open navigation"><i data-lucide="menu"></i></button>
-          <h1>Equipment Borrowing System</h1>
-          <div class="topbar-actions">
-            <button class="icon-button" id="notificationButton" aria-label="Show notifications"><i data-lucide="bell"></i><span class="notification-dot"></span></button>
-            <div class="profile"><span class="avatar" id="profileAvatar">M</span><span><strong id="topbarName">mhel palermo</strong><small>GSO Admin</small></span></div>
+          <div class="topbar-left">
+            <button class="icon-btn menu-toggle" id="menuToggle" type="button" aria-label="Open menu">
+              <i data-lucide="menu"></i>
+            </button>
+            <div>
+              <h1 class="topbar-title" id="topbarTitle">Dashboard</h1>
+              <p class="topbar-subtitle">Trimex Colleges Inc. &bull; General Services Office</p>
+            </div>
+          </div>
+          <div class="topbar-right">
+            <button class="icon-btn notif-trigger" id="topbarNotifBtn" type="button" aria-label="Notifications">
+              <i data-lucide="bell"></i>
+              <span class="notif-dot" id="topbarNotifDot" hidden></span>
+            </button>
+            <div class="topbar-profile" id="topbarProfileBtn" role="button" tabindex="0">
+              <span class="avatar sm" id="topbarAvatar">M</span>
+              <div class="topbar-profile-meta">
+                <strong id="topbarUserName">Mhel Palermo</strong>
+                <small id="topbarUserRole">GSO Admin</small>
+              </div>
+            </div>
           </div>
         </header>
 
-        <section class="content">
-          <div class="intro">
-            <p class="eyebrow">DASHBOARD</p>
-            <h2>Welcome back, mhel</h2>
-            <p>Here's your equipment borrowing overview</p>
-          </div>
-
-          <section class="stat-grid" aria-label="Borrowing statistics">
-            <article class="stat-card"><div><p>Available Items</p><strong id="availableCount">33</strong></div><span class="stat-icon green"><i data-lucide="package"></i></span></article>
-            <article class="stat-card"><div><p>Active Borrowings</p><strong id="activeBorrowingCount">1</strong></div><span class="stat-icon blue"><i data-lucide="clipboard-list"></i></span></article>
-            <article class="stat-card"><div><p>Overdue Items</p><strong>0</strong></div><span class="stat-icon red"><i data-lucide="triangle-alert"></i></span></article>
-            <article class="stat-card"><div><p>Returned</p><strong>0</strong></div><span class="stat-icon green"><i data-lucide="circle-check"></i></span></article>
-          </section>
-
-          <section class="shortcut-grid" aria-label="Quick actions">
-            <button class="shortcut" data-view="Browse Equipment"><span class="quick-icon green"><i data-lucide="search"></i></span><span>Browse<br />Equipment</span></button>
-            <button class="shortcut" data-view="My Borrowings"><span class="quick-icon blue"><i data-lucide="clipboard-list"></i></span><span>My Borrowings</span></button>
-            <button class="shortcut" data-view="Request Equipment"><span class="quick-icon orange"><i data-lucide="send"></i></span><span>Request<br />Equipment</span></button>
-            <button class="shortcut" data-view="Purchase Orders"><span class="quick-icon blue"><i data-lucide="shopping-cart"></i></span><span>Purchase<br />Orders</span></button>
-            <button class="shortcut" data-view="Reports"><span class="quick-icon green"><i data-lucide="chart-no-axes-combined"></i></span><span>Reports</span></button>
-            <button class="shortcut" data-view="Staff Accounts"><span class="quick-icon gray"><i data-lucide="users-round"></i></span><span>Staff<br />Accounts</span></button>
-            <button class="shortcut" data-view="Notifications"><span class="quick-icon red"><i data-lucide="bell"></i></span><span>Notifications</span></button>
-            <button class="shortcut" data-view="Borrowing History"><span class="quick-icon purple"><i data-lucide="history"></i></span><span>Borrowing History</span></button>
-            <button class="shortcut" data-view="Account Settings"><span class="quick-icon gray"><i data-lucide="settings"></i></span><span>Account Settings</span></button>
-          </section>
-
-          <section class="lower-grid">
-            <article class="panel" id="borrowings">
-              <div class="panel-heading"><div><h3>My Current Borrowings</h3><p>Keep track of equipment currently in your care.</p></div><a href="#borrowings">View All <i data-lucide="arrow-right"></i></a></div>
-              <div id="borrowingList">
-                <div class="borrowing-item"><span class="item-icon"><i data-lucide="monitor"></i></span><div class="item-details"><strong>LCD Projector - EPSON EB-X06</strong><span>Borrowed Sep 21, 2026</span></div><span class="status">Due Sep 28</span></div>
+        <main class="views-container">
+          <!-- ===== VIEW 1: DASHBOARD ===== -->
+          <section class="view" id="view-dashboard">
+            <div class="page-header">
+              <div>
+                <p class="eyebrow">OVERVIEW</p>
+                <h2 id="dashboardGreeting">Welcome back</h2>
+                <p class="muted" id="dashboardSubtext">Live summary of General Services Office inventory and borrowing activity.</p>
               </div>
-            </article>
-            <article class="panel" id="notifications">
-              <div class="panel-heading"><div><h3>Recent Notifications</h3><p>Updates related to your requests.</p></div><a href="#notifications">View All <i data-lucide="arrow-right"></i></a></div>
-              <div class="notification-item"><span class="notice-icon"><i data-lucide="circle-check"></i></span><div><strong>Request approved</strong><p>Your projector request has been approved.</p><small>Today, 9:41 AM</small></div></div>
-              <div class="notification-item"><span class="notice-icon muted"><i data-lucide="info"></i></span><div><strong>Return reminder</strong><p>Your current item is due in 5 days.</p><small>Yesterday</small></div></div>
-            </article>
-          </section>
-        </section>
-
-        <section class="browse-view" id="browse" hidden>
-          <div class="intro">
-            <p class="eyebrow">EQUIPMENT CATALOG</p>
-            <h2>Browse Equipment</h2>
-            <p>Search and find available equipment to borrow</p>
-          </div>
-          <div class="catalog-toolbar">
-            <label class="search-field"><i data-lucide="search"></i><input id="equipmentSearch" type="search" placeholder="Search by name or code..." /></label>
-            <label class="filter-field"><i data-lucide="sliders-horizontal"></i><select id="equipmentFilter" aria-label="Filter equipment"><option value="all">All</option><option value="excellent">Excellent</option><option value="good">Good</option><option value="fair">Fair</option></select></label>
-            <button class="add-item-button" id="showAddItemForm" type="button"><i data-lucide="plus"></i>Add Item</button>
-          </div>
-          <form class="add-item-form" id="addItemForm" hidden>
-            <div class="add-item-form-heading"><h3><i data-lucide="package-plus"></i>Add Equipment or Supply</h3><button class="close-add-item" id="closeAddItemForm" type="button" aria-label="Close add item form"><i data-lucide="x"></i></button></div>
-            <div class="add-item-fields">
-              <label>Description *<input id="newItemName" required placeholder="e.g., HDMI Cable" /></label>
-              <label>Item Code *<input id="newItemCode" required placeholder="e.g., CAB-0010" /></label>
-              <label>Unit *<input id="newItemUnit" required value="piece" placeholder="e.g., piece, box" /></label>
-              <label>Location *<input id="newItemLocation" required placeholder="e.g., GSO Storage" /></label>
-              <label>Condition *<select id="newItemCondition" required><option value="excellent">Excellent</option><option value="good">Good</option><option value="fair">Fair</option></select></label>
-              <label>Beginning Inventory *<input id="newItemBeginningInventory" type="number" min="0" value="0" required /></label>
-              <label>Reorder Level *<input id="newItemReorderLevel" type="number" min="0" value="0" required /></label>
-              <label>Reorder Quantity *<input id="newItemReorderQuantity" type="number" min="0" value="0" required /></label>
-              <label>Reorder Date<input id="newItemReorderDate" type="date" /></label>
-              <label>Total Reorder<input id="newItemTotalReorder" type="number" value="0" readonly /></label>
-              <label>Total Out<input id="newItemTotalOut" type="number" value="0" readonly /></label>
-              <label>Total Stock<input id="newItemTotalStock" type="number" value="0" readonly /></label>
+              <div class="header-actions">
+                <button class="btn btn-secondary" type="button" data-goto="catalog"><i data-lucide="search"></i>Browse Equipment</button>
+                <button class="btn btn-primary" type="button" data-goto="request"><i data-lucide="send"></i>Request Equipment</button>
+              </div>
             </div>
-            <button class="save-item" type="submit"><i data-lucide="plus"></i>Add to Catalog</button>
-          </form>
-          <div class="equipment-grid" id="equipmentGrid">
-            <article class="equipment-card" data-name="Projector Epson" data-code="PRJ-0045" data-condition="excellent"><div class="equipment-visual"><i data-lucide="projector"></i></div><div class="equipment-info"><div class="equipment-title"><div><h3>Projector (Epson)</h3><p>PRJ-0045</p></div><span>Available</span></div><p class="location"><i data-lucide="map-pin"></i> GSO Room 102 <b>Excellent</b></p><div class="equipment-footer"><span class="stock">3/4 available</span><button class="borrow-button" data-item="Projector (Epson)" data-icon="projector">Borrow</button></div></div></article>
-            <article class="equipment-card" data-name="Wireless Microphone Set" data-code="AUD-0012" data-condition="good"><div class="equipment-visual"><i data-lucide="mic-vocal"></i></div><div class="equipment-info"><div class="equipment-title"><div><h3>Wireless Microphone Set</h3><p>AUD-0012</p></div><span>Available</span></div><p class="location"><i data-lucide="map-pin"></i> GSO Room 201 <b>Good</b></p><div class="equipment-footer"><span class="stock">4/6 available</span><button class="borrow-button" data-item="Wireless Microphone Set" data-icon="mic-vocal">Borrow</button></div></div></article>
-            <article class="equipment-card" data-name="Tripod Stand" data-code="TLS-00034" data-condition="good"><div class="equipment-visual"><i data-lucide="axis-3d"></i></div><div class="equipment-info"><div class="equipment-title"><div><h3>Tripod Stand</h3><p>TLS-00034</p></div><span>Available</span></div><p class="location"><i data-lucide="map-pin"></i> GSO Room 102 <b>Good</b></p><div class="equipment-footer"><span class="stock">6/8 available</span><button class="borrow-button" data-item="Tripod Stand" data-icon="axis-3d">Borrow</button></div></div></article>
-            <article class="equipment-card" data-name="Extension Cord 20m" data-code="TLS-0056" data-condition="fair"><div class="equipment-visual"><i data-lucide="cable"></i></div><div class="equipment-info"><div class="equipment-title"><div><h3>Extension Cord (20m)</h3><p>TLS-0056</p></div><span>Available</span></div><p class="location"><i data-lucide="map-pin"></i> GSO Storage <b>Fair</b></p><div class="equipment-footer"><span class="stock">7/10 available</span><button class="borrow-button" data-item="Extension Cord (20m)" data-icon="cable">Borrow</button></div></div></article>
-          </div>
-          <p class="empty-catalog" id="emptyCatalog" hidden>No equipment matches your search.</p>
-        </section>
 
-        <section class="request-view" id="request" hidden>
-          <form class="request-form" id="borrowingRequestForm">
-            <h2><i data-lucide="send"></i>Borrowing Request Form</h2>
-            <label>Equipment *
-              <select id="requestEquipment" required>
-                <option value="projector">Projector (Epson) (PRJ-00045) - 3 available</option>
-                <option value="microphone">Wireless Microphone Set (AUD-0012) - 4 available</option>
-                <option value="tripod">Tripod Stand (TLS-00034) - 6 available</option>
-                <option value="extension">Extension Cord (20m) (TLS-0056) - 7 available</option>
+            <div class="stat-grid" id="dashboardStats"></div>
+
+            <div class="dashboard-panels">
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 id="dashBorrowingsTitle">Recent Borrowing Activity</h3>
+                    <p class="muted">Latest equipment borrowing requests and returns</p>
+                  </div>
+                  <button class="btn btn-link" type="button" data-goto="borrowings">View All <i data-lucide="arrow-right"></i></button>
+                </div>
+                <div class="list-stack" id="dashRecentBorrowings"></div>
+              </article>
+
+              <article class="card" id="dashSidePanel">
+                <div class="card-header">
+                  <div>
+                    <h3 id="dashSideTitle">Low-Stock &amp; Reorder Alerts</h3>
+                    <p class="muted" id="dashSideSub">Items at or below reorder threshold</p>
+                  </div>
+                  <button class="btn btn-link" type="button" id="dashSideAction" data-goto="catalog">Manage <i data-lucide="arrow-right"></i></button>
+                </div>
+                <div class="list-stack" id="dashSideList"></div>
+              </article>
+            </div>
+          </section>
+
+          <!-- ===== VIEW 2: INVENTORY CATALOG ===== -->
+          <section class="view" id="view-catalog" hidden>
+            <div class="page-header">
+              <div>
+                <p class="eyebrow">INVENTORY MANAGEMENT</p>
+                <h2>Equipment &amp; Supplies Catalog</h2>
+                <p class="muted">Search equipment, check real-time stock, and manage active or obsolete items.</p>
+              </div>
+              <div class="header-actions" id="catalogManagerActions" hidden>
+                <a class="btn btn-secondary" href="api.php?action=items-export-csv" target="_blank">
+                  <i data-lucide="download"></i>Download CSV
+                </a>
+                <button class="btn btn-secondary" id="openImportCsvBtn" type="button">
+                  <i data-lucide="upload"></i>Upload CSV
+                </button>
+                <button class="btn btn-primary" id="openAddItemBtn" type="button">
+                  <i data-lucide="plus"></i>Add Inventory Item
+                </button>
+              </div>
+            </div>
+
+            <div class="toolbar card">
+              <label class="search-box">
+                <i data-lucide="search"></i>
+                <input id="catalogSearch" type="search" placeholder="Search by item name, code, category, or location..." />
+              </label>
+              <select id="catalogCategoryFilter" aria-label="Filter by category">
+                <option value="all">All Categories</option>
+              </select>
+              <select id="catalogConditionFilter" aria-label="Filter by condition">
+                <option value="all">All Conditions</option>
+                <option value="excellent">Excellent</option>
+                <option value="good">Good</option>
+                <option value="fair">Fair</option>
+                <option value="damaged">Damaged</option>
+                <option value="obsolete">Obsolete</option>
+              </select>
+              <label class="checkbox-inline" id="showObsoleteToggleWrap" hidden>
+                <input type="checkbox" id="catalogShowObsolete" checked />
+                <span>Show Obsolete</span>
+              </label>
+            </div>
+
+            <div class="catalog-grid" id="catalogGrid"></div>
+            <div class="empty-state card" id="catalogEmpty" hidden>
+              <i data-lucide="package-x"></i>
+              <h3>No inventory items found</h3>
+              <p>Try adjusting your search keywords or filter criteria.</p>
+            </div>
+          </section>
+
+          <!-- ===== VIEW 3: BORROWINGS & RETURNS ===== -->
+          <section class="view" id="view-borrowings" hidden>
+            <div class="page-header">
+              <div>
+                <p class="eyebrow">TRACKING &amp; MONITORING</p>
+                <h2 id="borrowingsViewTitle">Borrowing &amp; Return Monitoring</h2>
+                <p class="muted" id="borrowingsViewSub">Track pending requests, released items, overdue alerts, and completed returns.</p>
+              </div>
+              <div class="header-actions">
+                <button class="btn btn-primary" type="button" data-goto="request"><i data-lucide="plus"></i>New Borrowing Request</button>
+              </div>
+            </div>
+
+            <div class="toolbar card">
+              <div class="status-pills" id="borrowingStatusTabs">
+                <button type="button" class="pill-btn active" data-bstatus="all">All</button>
+                <button type="button" class="pill-btn" data-bstatus="pending">Pending</button>
+                <button type="button" class="pill-btn" data-bstatus="approved">Approved</button>
+                <button type="button" class="pill-btn" data-bstatus="borrowed">Borrowed</button>
+                <button type="button" class="pill-btn" data-bstatus="overdue">Overdue</button>
+                <button type="button" class="pill-btn" data-bstatus="returned">Returned</button>
+                <button type="button" class="pill-btn" data-bstatus="rejected">Rejected</button>
+              </div>
+              <label class="search-box compact">
+                <i data-lucide="search"></i>
+                <input id="borrowingSearch" type="search" placeholder="Search reference, borrower, or equipment..." />
+              </label>
+            </div>
+
+            <div class="card table-card">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Reference</th>
+                      <th>Borrower</th>
+                      <th>Equipment</th>
+                      <th>Qty</th>
+                      <th>Borrow / Due Date</th>
+                      <th>Returned</th>
+                      <th>Status</th>
+                      <th class="text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="borrowingsTableBody"></tbody>
+                </table>
+              </div>
+              <div class="empty-state" id="borrowingsEmpty" hidden>
+                <i data-lucide="clipboard-x"></i>
+                <h3>No borrowing records match</h3>
+                <p>Submit a new borrowing request or switch status filters.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- ===== VIEW 4: REQUEST EQUIPMENT ===== -->
+          <section class="view" id="view-request" hidden>
+            <div class="page-header">
+              <div>
+                <p class="eyebrow">BORROWING REQUEST</p>
+                <h2>Request GSO Equipment</h2>
+                <p class="muted">Select available equipment, specify your schedule, and receive email updates on your request.</p>
+              </div>
+            </div>
+
+            <div class="request-layout">
+              <form class="card form-card" id="requestEquipmentForm">
+                <h3><i data-lucide="send"></i>Borrowing Request Details</h3>
+                <label class="field">
+                  <span>Select Equipment *</span>
+                  <select id="reqItemSelect" required></select>
+                </label>
+
+                <div class="item-preview-strip" id="reqItemPreview"></div>
+
+                <div class="field-row">
+                  <label class="field">
+                    <span>Quantity *</span>
+                    <input id="reqQuantity" type="number" min="1" value="1" required />
+                  </label>
+                  <label class="field">
+                    <span>Notification Email *</span>
+                    <input id="reqEmail" type="email" required placeholder="your.email@trimex.edu.ph" />
+                  </label>
+                </div>
+
+                <div class="field-row">
+                  <label class="field">
+                    <span>Borrow Date &amp; Time *</span>
+                    <input id="reqBorrowAt" type="datetime-local" required />
+                  </label>
+                  <label class="field">
+                    <span>Expected Return Date &amp; Time *</span>
+                    <input id="reqReturnAt" type="datetime-local" required />
+                  </label>
+                </div>
+
+                <label class="field">
+                  <span>Purpose / Event / Room Usage *</span>
+                  <textarea id="reqPurpose" rows="3" required placeholder="Describe where and why this equipment will be used..."></textarea>
+                </label>
+
+                <button class="btn btn-primary" type="submit">
+                  <i data-lucide="send"></i>Submit Borrowing Request
+                </button>
+              </form>
+
+              <aside class="card info-card">
+                <h3><i data-lucide="info"></i>Borrowing Guidelines</h3>
+                <ul class="guidelines-list">
+                  <li>Only active, non-obsolete equipment with available stock can be requested.</li>
+                  <li>All requests are reviewed by the General Services Office Admin or Staff before release.</li>
+                  <li>You will receive an <strong>email notification</strong> upon submission, approval/release, return, or if an item becomes overdue.</li>
+                  <li>Please inspect items before pickup and return them on or before the expected return date.</li>
+                </ul>
+              </aside>
+            </div>
+          </section>
+
+          <!-- ===== VIEW 5: USER MANAGEMENT (ADMIN ONLY) ===== -->
+          <section class="view" id="view-users" hidden>
+            <div class="page-header">
+              <div>
+                <p class="eyebrow">ACCESS CONTROL</p>
+                <h2>Admin &amp; User Management</h2>
+                <p class="muted">Create, view, update, and manage Admin, GSO Staff, Faculty, and Student accounts.</p>
+              </div>
+              <div class="header-actions">
+                <button class="btn btn-primary" id="openAddUserBtn" type="button">
+                  <i data-lucide="user-plus"></i>Add User Account
+                </button>
+              </div>
+            </div>
+
+            <div class="toolbar card">
+              <label class="search-box">
+                <i data-lucide="search"></i>
+                <input id="usersSearch" type="search" placeholder="Search by name, email, ID number, or department..." />
+              </label>
+              <select id="usersRoleFilter" aria-label="Filter by role">
+                <option value="all">All Roles</option>
+                <option value="admin">Admin</option>
+                <option value="staff">Staff</option>
+                <option value="faculty">Faculty</option>
+                <option value="student">Student</option>
+              </select>
+              <select id="usersStatusFilter" aria-label="Filter by status">
+                <option value="all">All Statuses</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+
+            <div class="card table-card">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Name &amp; Email</th>
+                      <th>ID Number</th>
+                      <th>Role</th>
+                      <th>Department</th>
+                      <th>Contact</th>
+                      <th>Status</th>
+                      <th class="text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="usersTableBody"></tbody>
+                </table>
+              </div>
+              <div class="empty-state" id="usersEmpty" hidden>
+                <i data-lucide="users"></i>
+                <h3>No users match your filter</h3>
+                <p>Try clearing the search query or role filter.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- ===== VIEW 6: INVENTORY REPORTS (ADMIN & STAFF) ===== -->
+          <section class="view" id="view-reports" hidden>
+            <div class="print-only print-letterhead">
+              <h2>TRIMEX COLLEGES INC.</h2>
+              <p>General Services Office &mdash; Official Inventory &amp; Borrowing Report</p>
+              <small id="printTimestamp"></small>
+            </div>
+
+            <div class="page-header no-print">
+              <div>
+                <p class="eyebrow">ANALYTICS &amp; REPORTING</p>
+                <h2>Inventory &amp; Borrowing Reports</h2>
+                <p class="muted">Live MySQL inventory stock register, low-stock alerts, obsolete equipment, and borrowing logs.</p>
+              </div>
+              <div class="header-actions">
+                <a class="btn btn-secondary" href="api.php?action=reports-csv&amp;type=inventory" target="_blank">
+                  <i data-lucide="download"></i>Inventory CSV
+                </a>
+                <a class="btn btn-secondary" href="api.php?action=reports-csv&amp;type=borrowings" target="_blank">
+                  <i data-lucide="download"></i>Borrowings CSV
+                </a>
+                <button class="btn btn-primary" id="printReportBtn" type="button">
+                  <i data-lucide="printer"></i>Print Report
+                </button>
+              </div>
+            </div>
+
+            <div class="toolbar card no-print">
+              <select id="reportCategoryFilter" aria-label="Filter report category">
+                <option value="all">All Inventory Categories</option>
+              </select>
+              <select id="reportStatusFilter" aria-label="Filter borrowing status">
+                <option value="all">All Borrowing Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="borrowed">Borrowed</option>
+                <option value="overdue">Overdue</option>
+                <option value="returned">Returned</option>
+                <option value="rejected">Rejected</option>
+              </select>
+              <label class="date-filter"><span>From</span><input id="reportDateFrom" type="date" /></label>
+              <label class="date-filter"><span>To</span><input id="reportDateTo" type="date" /></label>
+              <button class="btn btn-secondary" id="applyReportFiltersBtn" type="button">Apply Filters</button>
+            </div>
+
+            <div class="stat-grid" id="reportSummaryStats"></div>
+
+            <div class="card table-card report-section">
+              <div class="card-header">
+                <div>
+                  <h3>Inventory Stock Register</h3>
+                  <p class="muted" id="reportInventoryCaption">0 items</p>
+                </div>
+                <div class="condition-pills" id="reportConditionSummary"></div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Code</th>
+                      <th>Description</th>
+                      <th>Category</th>
+                      <th>Location</th>
+                      <th>Condition</th>
+                      <th>Beginning</th>
+                      <th>Reorder Lvl</th>
+                      <th>Total</th>
+                      <th>Out</th>
+                      <th>Available</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reportInventoryBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="report-two-col">
+              <div class="card table-card">
+                <div class="card-header">
+                  <div>
+                    <h3>Low-Stock / Reorder List</h3>
+                    <p class="muted">Active items at or below reorder threshold</p>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr><th>Item</th><th>Location</th><th>Available / Reorder</th></tr>
+                    </thead>
+                    <tbody id="reportLowStockBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card table-card">
+                <div class="card-header">
+                  <div>
+                    <h3>Obsolete Equipment List</h3>
+                    <p class="muted">Items marked obsolete for disposal or deletion</p>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr><th>Code</th><th>Description</th><th>Location</th><th>Qty</th></tr>
+                    </thead>
+                    <tbody id="reportObsoleteBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="card table-card report-section">
+              <div class="card-header">
+                <div>
+                  <h3>Borrowing &amp; Return Activity Report</h3>
+                  <p class="muted" id="reportBorrowingCaption">0 transactions</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Reference</th>
+                      <th>Borrower</th>
+                      <th>Equipment</th>
+                      <th>Qty</th>
+                      <th>Borrow Date</th>
+                      <th>Due Date</th>
+                      <th>Returned</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reportBorrowingsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ===== VIEW 7: NOTIFICATIONS & EMAIL CENTER ===== -->
+          <section class="view" id="view-notifications" hidden>
+            <div class="page-header">
+              <div>
+                <p class="eyebrow">ALERTS &amp; COMMUNICATION</p>
+                <h2>Notifications &amp; Email Center</h2>
+                <p class="muted">Track system alerts, view sent email notifications, and configure SMTP delivery.</p>
+              </div>
+              <div class="header-actions">
+                <button class="btn btn-secondary" id="markAllReadBtn" type="button">
+                  <i data-lucide="check-check"></i>Mark All Read
+                </button>
+              </div>
+            </div>
+
+            <div class="subtabs" id="notifSubtabs">
+              <button type="button" class="subtab active" data-ntab="inbox">In-App Notifications</button>
+              <button type="button" class="subtab" data-ntab="emailLogs" data-admin-only="true" hidden>Email Outbox Logs</button>
+              <button type="button" class="subtab" data-ntab="smtp" data-admin-only="true" hidden>SMTP Email Settings</button>
+            </div>
+
+            <div id="ntab-inbox">
+              <div class="card list-card" id="notificationsList"></div>
+            </div>
+
+            <div id="ntab-emailLogs" hidden>
+              <div class="card table-card">
+                <div class="card-header">
+                  <div>
+                    <h3>Sent &amp; Logged Email Notifications</h3>
+                    <p class="muted">Every email triggered by registration, borrowing requests, approvals, returns, and overdue reminders.</p>
+                  </div>
+                  <button class="btn btn-secondary" id="refreshEmailLogsBtn" type="button"><i data-lucide="refresh-cw"></i>Refresh</button>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Date / Time</th>
+                        <th>Recipient</th>
+                        <th>Subject</th>
+                        <th>Method</th>
+                        <th>Status</th>
+                        <th class="text-right">Preview</th>
+                      </tr>
+                    </thead>
+                    <tbody id="emailLogsBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div id="ntab-smtp" hidden>
+              <div class="request-layout">
+                <form class="card form-card" id="smtpSettingsForm">
+                  <h3><i data-lucide="mail"></i>SMTP Mail Server Configuration</h3>
+                  <label class="checkbox-inline">
+                    <input type="checkbox" id="smtpEnabled" />
+                    <span><strong>Enable live SMTP email delivery</strong> (uncheck to use local Email Outbox Log mode)</span>
+                  </label>
+                  <div class="field-row">
+                    <label class="field">
+                      <span>SMTP Host</span>
+                      <input id="smtpHost" type="text" placeholder="e.g., smtp.gmail.com" />
+                    </label>
+                    <label class="field">
+                      <span>SMTP Port</span>
+                      <input id="smtpPort" type="number" value="587" placeholder="587 or 465" />
+                    </label>
+                  </div>
+                  <div class="field-row">
+                    <label class="field">
+                      <span>Encryption</span>
+                      <select id="smtpEncryption">
+                        <option value="tls">STARTTLS (Port 587)</option>
+                        <option value="ssl">SSL/TLS (Port 465)</option>
+                        <option value="none">None</option>
+                      </select>
+                    </label>
+                    <label class="field">
+                      <span>From Email</span>
+                      <input id="smtpFromEmail" type="email" placeholder="no-reply@trimex.edu.ph" />
+                    </label>
+                  </div>
+                  <label class="field">
+                    <span>From Display Name</span>
+                    <input id="smtpFromName" type="text" placeholder="Trimex GSO Equipment Inventory" />
+                  </label>
+                  <div class="field-row">
+                    <label class="field">
+                      <span>SMTP Username</span>
+                      <input id="smtpUsername" type="text" placeholder="your.gmail@gmail.com" autocomplete="off" />
+                    </label>
+                    <label class="field">
+                      <span>SMTP Password / App Password</span>
+                      <input id="smtpPassword" type="password" placeholder="Leave blank to keep existing" autocomplete="new-password" />
+                    </label>
+                  </div>
+                  <button class="btn btn-primary" type="submit"><i data-lucide="save"></i>Save SMTP Settings</button>
+                </form>
+
+                <form class="card form-card" id="smtpTestForm">
+                  <h3><i data-lucide="send"></i>Send Test Email</h3>
+                  <p class="muted">Verify your SMTP credentials or preview a test notification in the Email Outbox Log.</p>
+                  <label class="field">
+                    <span>Recipient Email Address *</span>
+                    <input id="smtpTestEmail" type="email" required placeholder="recipient@trimex.edu.ph" />
+                  </label>
+                  <button class="btn btn-secondary" type="submit"><i data-lucide="mail-check"></i>Send Test Email</button>
+                </form>
+              </div>
+            </div>
+          </section>
+
+          <!-- ===== VIEW 8: ACCOUNT SETTINGS ===== -->
+          <section class="view" id="view-settings" hidden>
+            <div class="page-header">
+              <div>
+                <p class="eyebrow">MY ACCOUNT</p>
+                <h2>Account Settings</h2>
+                <p class="muted">Update your personal details and password stored in the system database.</p>
+              </div>
+            </div>
+
+            <div class="settings-grid">
+              <form class="card form-card" id="profileSettingsForm">
+                <h3><i data-lucide="user-cog"></i>Profile Details</h3>
+                <div class="field-row">
+                  <label class="field">
+                    <span>Full Name *</span>
+                    <input id="setProfileName" type="text" required />
+                  </label>
+                  <label class="field">
+                    <span>Email Address</span>
+                    <input id="setProfileEmail" type="email" disabled />
+                  </label>
+                </div>
+                <div class="field-row">
+                  <label class="field">
+                    <span>Student / Employee ID</span>
+                    <input id="setProfileId" type="text" />
+                  </label>
+                  <label class="field">
+                    <span>Contact Number</span>
+                    <input id="setProfileContact" type="tel" />
+                  </label>
+                </div>
+                <label class="field">
+                  <span>Department / Course</span>
+                  <input id="setProfileDepartment" type="text" />
+                </label>
+                <button class="btn btn-primary" type="submit"><i data-lucide="save"></i>Save Profile</button>
+              </form>
+
+              <form class="card form-card" id="passwordSettingsForm">
+                <h3><i data-lucide="key-round"></i>Change Password</h3>
+                <label class="field">
+                  <span>Current Password *</span>
+                  <input id="setCurrentPassword" type="password" required autocomplete="current-password" />
+                </label>
+                <label class="field">
+                  <span>New Password *</span>
+                  <input id="setNewPassword" type="password" minlength="8" required autocomplete="new-password" placeholder="At least 8 characters" />
+                </label>
+                <label class="field">
+                  <span>Confirm New Password *</span>
+                  <input id="setConfirmPassword" type="password" minlength="8" required autocomplete="new-password" />
+                </label>
+                <button class="btn btn-secondary" type="submit"><i data-lucide="lock"></i>Update Password</button>
+              </form>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- ================= MODALS ================= -->
+    <!-- Item Add/Edit Modal -->
+    <div class="modal-backdrop" id="itemModal" hidden>
+      <div class="modal-card modal-lg">
+        <div class="modal-header">
+          <h3 id="itemModalTitle">Add Inventory Item</h3>
+          <button class="icon-btn" type="button" data-close-modal="itemModal"><i data-lucide="x"></i></button>
+        </div>
+        <form id="itemForm" class="modal-body">
+          <input type="hidden" id="itemEditId" />
+          <div class="field-row">
+            <label class="field">
+              <span>Description / Item Name *</span>
+              <input id="itemName" type="text" required placeholder="e.g., LCD Projector (Epson)" />
+            </label>
+            <label class="field">
+              <span>Item Code *</span>
+              <input id="itemCode" type="text" required placeholder="e.g., PRJ-0046" />
+            </label>
+          </div>
+          <div class="field-row three">
+            <label class="field">
+              <span>Category *</span>
+              <input id="itemCategory" type="text" required value="General Equipment" list="categorySuggestions" />
+              <datalist id="categorySuggestions">
+                <option value="Audio-Visual"></option>
+                <option value="Accessories"></option>
+                <option value="Electrical"></option>
+                <option value="Furniture"></option>
+                <option value="Office Supplies"></option>
+                <option value="Tools"></option>
+                <option value="General Equipment"></option>
+              </datalist>
+            </label>
+            <label class="field">
+              <span>Unit *</span>
+              <input id="itemUnit" type="text" required value="piece" placeholder="piece, unit, set, box" />
+            </label>
+            <label class="field">
+              <span>Condition *</span>
+              <select id="itemCondition" required>
+                <option value="excellent">Excellent</option>
+                <option value="good" selected>Good</option>
+                <option value="fair">Fair</option>
+                <option value="damaged">Damaged</option>
+                <option value="obsolete">Obsolete</option>
               </select>
             </label>
-            <div class="equipment-summary" id="equipmentSummary"><span>Category: <b>Projector</b></span><span>Condition: <b>Excellent</b></span><span>Location: <b>GSO Room 102</b></span><span>Available: <b>3</b></span></div>
-            <label>Borrower Email *<input id="borrowerEmail" type="email" required autocomplete="email" placeholder="name@trimex.edu.ph" /></label>
-            <div class="request-dates">
-              <label>Borrow Date &amp; Time *<input id="borrowDate" type="datetime-local" required /></label>
-              <label>Expected Return Date *<input id="returnDate" type="datetime-local" required /></label>
-            </div>
-            <label class="quantity-field">Quantity<input id="requestQuantity" type="number" min="1" max="3" value="1" required /></label>
-            <label>Purpose / Remarks<textarea id="requestPurpose" placeholder="Describe the purpose of borrowing..." required></textarea></label>
-            <button class="submit-request" type="submit"><i data-lucide="send"></i>Submit Borrowing Request</button>
-          </form>
-        </section>
-
-        <section class="purchase-orders-view" id="purchaseOrders" hidden>
-          <div class="purchase-orders-heading">
-            <div><h2>Purchase Orders</h2><p>Create and track equipment procurement orders</p></div>
-            <span class="order-count" id="purchaseOrderCount">1 order</span>
           </div>
-          <form class="purchase-order-form" id="purchaseOrderForm">
-            <h3><i data-lucide="shopping-cart"></i>New Purchase Order</h3>
-            <div class="purchase-order-fields">
-              <label>Supplier *<input id="purchaseSupplier" required placeholder="e.g., Metro Office Supplies" /></label>
-              <label>Equipment / Item *<input id="purchaseItem" required placeholder="e.g., Wireless Presenter" /></label>
-              <label>Quantity *<input id="purchaseQuantity" type="number" min="1" value="1" required /></label>
-              <label>Unit Price (PHP) *<input id="purchasePrice" type="number" min="0" step="0.01" required placeholder="0.00" /></label>
-            </div>
-            <label>Remarks<textarea id="purchaseRemarks" placeholder="Add delivery details or procurement notes..."></textarea></label>
-            <button class="create-order" type="submit"><i data-lucide="plus"></i>Create Purchase Order</button>
-          </form>
-          <div class="purchase-orders-table-wrap">
-            <table class="purchase-orders-table">
-              <thead><tr><th>PO Number</th><th>Supplier</th><th>Item</th><th>Quantity</th><th>Total</th><th>Status</th></tr></thead>
-              <tbody id="purchaseOrderRows">
-                <tr><td>PO-2026-001</td><td>Trimex Technology Supply</td><td>Projector Lamp</td><td>2</td><td>PHP 12,500.00</td><td><span class="purchase-status pending">Pending</span></td></tr>
-              </tbody>
-            </table>
+          <label class="field">
+            <span>Storage Location *</span>
+            <input id="itemLocation" type="text" required placeholder="e.g., GSO Room 102" />
+          </label>
+          <div class="field-row four">
+            <label class="field">
+              <span>Beginning Inv. *</span>
+              <input id="itemBeginning" type="number" min="0" value="1" required />
+            </label>
+            <label class="field">
+              <span>Reorder Level</span>
+              <input id="itemReorderLevel" type="number" min="0" value="0" />
+            </label>
+            <label class="field">
+              <span>Reorder Qty</span>
+              <input id="itemReorderQty" type="number" min="0" value="0" />
+            </label>
+            <label class="field">
+              <span>Total Stock</span>
+              <input id="itemTotalStockPreview" type="number" readonly value="1" />
+            </label>
           </div>
-        </section>
-
-        <section class="reports-view" id="reports" hidden>
-          <div class="reports-heading"><div><h2>Reports</h2><p>Borrowing and purchase-order activity summary</p></div><button class="print-report" id="printReport" type="button"><i data-lucide="printer"></i>Print Report</button></div>
-          <section class="report-stat-grid" aria-label="Report statistics">
-            <article class="report-stat"><span class="report-icon blue"><i data-lucide="clipboard-list"></i></span><div><p>Total Borrowings</p><strong id="reportBorrowingTotal">0</strong></div></article>
-            <article class="report-stat"><span class="report-icon orange"><i data-lucide="clock-3"></i></span><div><p>Pending Borrowings</p><strong id="reportPendingBorrowings">0</strong></div></article>
-            <article class="report-stat"><span class="report-icon green"><i data-lucide="shopping-cart"></i></span><div><p>Purchase Orders</p><strong id="reportPurchaseOrderTotal">0</strong></div></article>
-            <article class="report-stat"><span class="report-icon purple"><i data-lucide="wallet-cards"></i></span><div><p>Order Value</p><strong id="reportOrderValue">PHP 0.00</strong></div></article>
-          </section>
-          <div class="report-grid">
-            <article class="report-panel"><div class="report-panel-heading"><h3>Borrowing Report</h3><span id="reportBorrowingCaption">0 records</span></div><div class="report-table-wrap"><table class="report-table"><thead><tr><th>Equipment</th><th>Requested / Borrowed</th><th>Status</th></tr></thead><tbody id="reportBorrowingRows"></tbody></table></div></article>
-            <article class="report-panel"><div class="report-panel-heading"><h3>Purchase Order Report</h3><span id="reportPurchaseCaption">0 records</span></div><div class="report-table-wrap"><table class="report-table"><thead><tr><th>PO Number</th><th>Item</th><th>Total</th><th>Status</th></tr></thead><tbody id="reportPurchaseRows"></tbody></table></div></article>
+          <div class="field-row">
+            <label class="field">
+              <span>Reorder Date</span>
+              <input id="itemReorderDate" type="date" />
+            </label>
+            <label class="field">
+              <span>Notes / Remarks</span>
+              <input id="itemNotes" type="text" placeholder="Optional specs or serial details..." />
+            </label>
           </div>
-        </section>
-
-        <section class="staff-accounts-view" id="staffAccounts" hidden>
-          <div class="staff-heading"><div><h2>Staff Accounts</h2><p>Create staff accounts with inventory-only access</p></div><span class="staff-access"><i data-lucide="shield-check"></i>Encode items and check stock</span></div>
-          <div class="staff-admin-grid">
-            <form class="staff-account-form" id="staffAccountForm">
-              <h3><i data-lucide="user-plus"></i>Create Staff Account</h3>
-              <label>Full Name *<input id="staffName" required placeholder="e.g., Juan Dela Cruz" /></label>
-              <label>Employee ID *<input id="staffEmployeeId" required placeholder="e.g., GSO-2026-001" /></label>
-              <label>Email Address *<input id="staffEmail" type="email" required placeholder="staff@trimex.edu.ph" /></label>
-              <label>Temporary Password *<input id="staffPassword" type="password" minlength="8" required autocomplete="new-password" placeholder="At least 8 characters" /></label>
-              <button class="create-staff" type="submit"><i data-lucide="plus"></i>Create Staff Account</button>
-            </form>
-            <article class="staff-permission-card"><span class="permission-icon"><i data-lucide="lock-keyhole"></i></span><h3>Staff Access</h3><p>Staff accounts cannot process borrowing requests, purchase orders, reports, or account settings.</p><ul><li><i data-lucide="check"></i>Encode equipment and supplies</li><li><i data-lucide="check"></i>Check available stock</li></ul></article>
+          <div class="modal-footer">
+            <button class="btn btn-ghost" type="button" data-close-modal="itemModal">Cancel</button>
+            <button class="btn btn-primary" type="submit"><i data-lucide="save"></i>Save Item</button>
           </div>
-          <div class="staff-table-wrap"><table class="staff-table"><thead><tr><th>Staff Member</th><th>Employee ID</th><th>Email</th><th>Access</th></tr></thead><tbody id="staffAccountRows"><tr><td>Maria Santos</td><td>GSO-2026-001</td><td>maria.santos@trimex.edu.ph</td><td><span class="staff-role">Inventory Staff</span></td></tr></tbody></table></div>
-          <section class="staff-workspace">
-            <div class="staff-workspace-heading"><div><p class="eyebrow">STAFF WORKSPACE</p><h3>Inventory Encoding and Stock Check</h3></div><span>Restricted staff functions</span></div>
-            <div class="staff-workspace-grid">
-              <form class="staff-encode-form" id="staffEncodeForm">
-                <h4><i data-lucide="file-pen-line"></i>Encode Item Information</h4>
-                <label>Item Name *<input id="staffItemName" required placeholder="e.g., HDMI Cable" /></label>
-                <label>Item Code *<input id="staffItemCode" required placeholder="e.g., CAB-0010" /></label>
-                <label>Location *<input id="staffItemLocation" required placeholder="e.g., GSO Storage" /></label>
-                <div class="staff-item-details"><label>Condition<select id="staffItemCondition"><option value="excellent">Excellent</option><option value="good">Good</option><option value="fair">Fair</option></select></label><label>Quantity *<input id="staffItemQuantity" type="number" min="1" value="1" required /></label></div>
-                <button class="encode-item" type="submit"><i data-lucide="save"></i>Save Item Information</button>
-              </form>
-              <div class="stock-check"><div class="stock-check-heading"><h4><i data-lucide="boxes"></i>Current Stock</h4><label><i data-lucide="search"></i><input id="staffStockSearch" type="search" placeholder="Search stock..." /></label></div><div class="staff-stock-list" id="staffStockList"></div></div>
-            </div>
-          </section>
-        </section>
-
-        <section class="notifications-view" id="notificationsPage" hidden>
-          <div class="notifications-heading">
-            <h2>Notifications</h2>
-            <p id="unreadText">0 unread notifications</p>
-          </div>
-          <div class="notifications-list" id="notificationsList">
-            <p class="empty-notifications">You're all caught up.</p>
-          </div>
-        </section>
-
-        <section class="history-view" id="historyPage" hidden>
-          <div class="history-heading">
-            <h2>Borrowing History</h2>
-            <p>Complete log of all your borrowing transactions</p>
-          </div>
-          <label class="history-search"><i data-lucide="search"></i><input id="historySearch" type="search" placeholder="Search by equipment name or code..." /></label>
-          <div class="history-table-wrap">
-            <table class="history-table">
-              <thead><tr><th>Equipment</th><th>Code</th><th>Borrow Date</th><th>Due Date</th><th>Return Date</th><th>Status</th></tr></thead>
-              <tbody id="historyRows">
-                <tr data-search="wireless microphone set aud-00012"><td>Wireless Microphone Set</td><td>AUD-00012</td><td>May 19, 2026</td><td>May 19, 2026</td><td>&mdash;</td><td><span class="history-status pending">Pending</span></td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="empty-history" id="emptyHistory" hidden>No borrowing transactions match your search.</p>
-        </section>
-
-        <section class="settings-view" id="settingsPage" hidden>
-          <div class="settings-heading"><h2>Account Settings</h2><p>Manage your profile information</p></div>
-          <div class="profile-banner"><div class="profile-initial" id="settingsInitial">M</div><div><h3 id="settingsName">mhel palermo</h3><p>GSO Admin &bull; <span id="settingsEmail">mhelpalermo90@gmail.com</span></p></div></div>
-          <form class="profile-form" id="profileForm">
-            <h3><i data-lucide="settings"></i>Profile Information</h3>
-            <div class="profile-fields">
-              <label><span><i data-lucide="graduation-cap"></i>Student / Employee ID</span><input id="profileId" placeholder="e.g., 2024-00123" /></label>
-              <label><span><i data-lucide="phone"></i>Contact Number</span><input id="profileContact" type="tel" placeholder="e.g., 0917 123 4567" /></label>
-              <label><span><i data-lucide="building-2"></i>Department</span><input id="profileDepartment" placeholder="e.g., BSIT" /></label>
-              <label><span><i data-lucide="user-round"></i>Section</span><input id="profileSection" placeholder="e.g., 3A" /></label>
-            </div>
-            <label class="profile-program">Course / Program<input id="profileProgram" placeholder="e.g., BS Information Technology" /></label>
-            <div class="password-fields">
-              <label><span><i data-lucide="key-round"></i>Current Password</span><input id="currentAdminPassword" type="password" autocomplete="current-password" placeholder="Enter current password" /></label>
-              <label><span><i data-lucide="lock-keyhole"></i>New Password</span><input id="newAdminPassword" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" /></label>
-              <label><span><i data-lucide="lock-keyhole"></i>Confirm New Password</span><input id="confirmAdminPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Re-enter new password" /></label>
-            </div>
-            <button class="save-profile" type="submit"><i data-lucide="save"></i>Save Changes</button>
-          </form>
-        </section>
-
-        <section class="borrowings-view" id="borrowingsPage" hidden>
-          <div class="borrowings-heading"><h2>My Borrowings</h2><p>Track and manage your equipment borrowings</p></div>
-          <div class="borrowing-tabs" role="tablist" aria-label="Borrowing status">
-            <button class="borrowing-tab active" type="button" data-status="active">Active <span id="activeTabCount">0</span></button>
-            <button class="borrowing-tab" type="button" data-status="pending">Pending <span id="pendingTabCount">1</span></button>
-            <button class="borrowing-tab" type="button" data-status="overdue">Overdue <span id="overdueTabCount">0</span></button>
-            <button class="borrowing-tab" type="button" data-status="completed">Completed <span id="completedTabCount">0</span></button>
-          </div>
-          <div class="borrowings-results" id="borrowingsResults"></div>
-        </section>
-      </main>
+        </form>
+      </div>
     </div>
+
+    <!-- User Add/Edit Modal -->
+    <div class="modal-backdrop" id="userModal" hidden>
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="userModalTitle">Add User Account</h3>
+          <button class="icon-btn" type="button" data-close-modal="userModal"><i data-lucide="x"></i></button>
+        </div>
+        <form id="userForm" class="modal-body">
+          <input type="hidden" id="userEditId" />
+          <div class="field-row">
+            <label class="field">
+              <span>Full Name *</span>
+              <input id="userName" type="text" required placeholder="e.g., Juan Dela Cruz" />
+            </label>
+            <label class="field">
+              <span>ID Number *</span>
+              <input id="userEmployeeId" type="text" required placeholder="e.g., GSO-2026-002" />
+            </label>
+          </div>
+          <label class="field">
+            <span>Email Address *</span>
+            <input id="userEmail" type="email" required placeholder="user@trimex.edu.ph" />
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span>Role *</span>
+              <select id="userRole" required>
+                <option value="admin">Admin</option>
+                <option value="staff">Staff</option>
+                <option value="faculty">Faculty</option>
+                <option value="student">Student</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Status *</span>
+              <select id="userStatus" required>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field">
+              <span>Department / Program</span>
+              <input id="userDepartment" type="text" placeholder="e.g., General Services Office" />
+            </label>
+            <label class="field">
+              <span>Contact Number</span>
+              <input id="userContact" type="tel" placeholder="e.g., 0917-123-4567" />
+            </label>
+          </div>
+          <label class="field">
+            <span id="userPasswordLabel">Password *</span>
+            <input id="userPassword" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" />
+          </label>
+          <div class="modal-footer">
+            <button class="btn btn-ghost" type="button" data-close-modal="userModal">Cancel</button>
+            <button class="btn btn-primary" type="submit"><i data-lucide="save"></i>Save Account</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Return Equipment Modal -->
+    <div class="modal-backdrop" id="returnModal" hidden>
+      <div class="modal-card modal-sm">
+        <div class="modal-header">
+          <h3>Record Equipment Return</h3>
+          <button class="icon-btn" type="button" data-close-modal="returnModal"><i data-lucide="x"></i></button>
+        </div>
+        <form id="returnForm" class="modal-body">
+          <input type="hidden" id="returnBorrowingId" />
+          <p class="muted" id="returnSummaryText"></p>
+          <label class="field">
+            <span>Condition Upon Return *</span>
+            <select id="returnCondition" required>
+              <option value="excellent">Excellent</option>
+              <option value="good" selected>Good</option>
+              <option value="fair">Fair</option>
+              <option value="damaged">Damaged (Needs Inspection)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Return Remarks</span>
+            <textarea id="returnRemarks" rows="2" placeholder="Optional notes on returned accessories or condition..."></textarea>
+          </label>
+          <div class="modal-footer">
+            <button class="btn btn-ghost" type="button" data-close-modal="returnModal">Cancel</button>
+            <button class="btn btn-primary" type="submit"><i data-lucide="check-circle"></i>Confirm Return</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- CSV Import Modal -->
+    <div class="modal-backdrop" id="csvImportModal" hidden>
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Upload Inventory CSV</h3>
+          <button class="icon-btn" type="button" data-close-modal="csvImportModal"><i data-lucide="x"></i></button>
+        </div>
+        <form id="csvImportForm" class="modal-body">
+          <p class="muted">
+            Bulk-add or update GSO inventory records from a <code>.csv</code> file. You can also download an existing CSV from <strong>Download CSV</strong>, edit it in Excel, and re-upload it.
+          </p>
+          <div class="csv-template-bar">
+            <span>Need the exact column format?</span>
+            <a class="btn btn-secondary btn-sm" href="api.php?action=items-csv-template" target="_blank">
+              <i data-lucide="file-down"></i>Download Sample Template
+            </a>
+          </div>
+          <label class="field">
+            <span>Select CSV File *</span>
+            <input id="csvFileInput" type="file" accept=".csv,text/csv" required />
+          </label>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="csvUpdateExisting" checked />
+            <span>Update existing items when <strong>Item Code</strong> already exists</span>
+          </label>
+          <div class="csv-result-box" id="csvImportResult" hidden></div>
+          <div class="modal-footer">
+            <button class="btn btn-ghost" type="button" data-close-modal="csvImportModal">Close</button>
+            <button class="btn btn-primary" type="submit" id="csvImportSubmitBtn">
+              <i data-lucide="upload"></i>Upload &amp; Import CSV
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Email Preview Modal -->
+    <div class="modal-backdrop" id="emailPreviewModal" hidden>
+      <div class="modal-card modal-lg">
+        <div class="modal-header">
+          <div>
+            <h3 id="emailPreviewSubject">Email Preview</h3>
+            <small class="muted" id="emailPreviewMeta"></small>
+          </div>
+          <button class="icon-btn" type="button" data-close-modal="emailPreviewModal"><i data-lucide="x"></i></button>
+        </div>
+        <div class="modal-body">
+          <iframe id="emailPreviewFrame" class="email-preview-frame" title="Email HTML Preview"></iframe>
+        </div>
+      </div>
+    </div>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="app.js?v=2"></script>
+
+    <script src="assets/js/lucide.min.js"></script>
+    <script type="module" src="assets/js/app.js"></script>
   </body>
 </html>
