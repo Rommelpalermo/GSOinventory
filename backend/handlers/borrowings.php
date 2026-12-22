@@ -238,6 +238,16 @@ function handleBorrowingsAction(PDO $pdo, string $action, string $method): bool
             'info'
         );
 
+        logAudit(
+            $pdo,
+            $user,
+            'borrowings',
+            'BORROW_REQUEST',
+            "Submitted borrowing request {$refCode} for {$quantity}x {$item['item_name']} ({$item['item_code']}).",
+            'borrowing',
+            $refCode
+        );
+
         respond([
             'ok' => true,
             'id' => $newId,
@@ -331,6 +341,16 @@ function handleBorrowingsAction(PDO $pdo, string $action, string $method): bool
             );
         }
 
+        logAudit(
+            $pdo,
+            $actor,
+            'borrowings',
+            $releaseNow ? 'BORROW_RELEASE' : 'BORROW_APPROVE',
+            "{$statusLabel} request {$ref} ({$req['quantity']}x {$req['item_name']}) for {$req['borrower_name']}.",
+            'borrowing',
+            (string)$ref
+        );
+
         respond(['ok' => true, 'message' => "Request {$ref} marked as {$statusLabel}."]);
     }
 
@@ -366,11 +386,21 @@ function handleBorrowingsAction(PDO $pdo, string $action, string $method): bool
             createNotification($pdo, (int)$req['user_id'], null, 'Equipment Released', "Equipment for {$ref} ({$req['item_name']}) is now marked as borrowed.", 'info');
         }
 
+        logAudit(
+            $pdo,
+            $actor,
+            'borrowings',
+            'BORROW_RELEASE',
+            "Released equipment for request {$ref} ({$req['quantity']}x {$req['item_name']}) to {$req['borrower_name']}.",
+            'borrowing',
+            (string)$ref
+        );
+
         respond(['ok' => true, 'message' => "Request {$ref} released and marked as borrowed."]);
     }
 
     if ($action === 'borrowings-return' && $method === 'POST') {
-        requireAuth($pdo, ['admin', 'staff']);
+        $actor = requireAuth($pdo, ['admin', 'staff']);
         $data = requestData();
         $id = (int)($data['id'] ?? 0);
         $returnCondition = trim((string)($data['returnCondition'] ?? 'good'));
@@ -433,6 +463,16 @@ function handleBorrowingsAction(PDO $pdo, string $action, string $method): bool
             createNotification($pdo, (int)$req['user_id'], null, 'Item Returned', "Your return of {$req['item_name']} ({$ref}) has been recorded.", 'success');
         }
 
+        logAudit(
+            $pdo,
+            $actor,
+            'borrowings',
+            'BORROW_RETURN',
+            "Recorded return for {$ref} ({$req['quantity']}x {$req['item_name']}) from {$req['borrower_name']} — condition: {$returnCondition}.",
+            'borrowing',
+            (string)$ref
+        );
+
         respond(['ok' => true, 'message' => "Item for {$ref} marked as returned and stock restored."]);
     }
 
@@ -469,6 +509,16 @@ function handleBorrowingsAction(PDO $pdo, string $action, string $method): bool
             createNotification($pdo, (int)$req['user_id'], null, 'Request Declined', "Request {$ref} for {$req['item_name']} was declined: {$remarks}", 'danger');
         }
 
+        logAudit(
+            $pdo,
+            $actor,
+            'borrowings',
+            'BORROW_REJECT',
+            "Declined borrowing request {$ref} ({$req['item_name']}) for {$req['borrower_name']}: {$remarks}",
+            'borrowing',
+            (string)$ref
+        );
+
         respond(['ok' => true, 'message' => "Request {$ref} rejected and borrower notified."]);
     }
 
@@ -493,11 +543,21 @@ function handleBorrowingsAction(PDO $pdo, string $action, string $method): bool
         }
 
         $pdo->prepare('UPDATE borrowing_requests SET status = "cancelled" WHERE id = ?')->execute([$id]);
+        $ref = $req['reference_code'] ?: ('#' . $req['id']);
+        logAudit(
+            $pdo,
+            $user,
+            'borrowings',
+            'BORROW_CANCEL',
+            "Cancelled pending borrowing request {$ref} ({$req['item_name']}).",
+            'borrowing',
+            (string)$ref
+        );
         respond(['ok' => true, 'message' => 'Borrowing request cancelled.']);
     }
 
     if ($action === 'borrowings-remind' && $method === 'POST') {
-        requireAuth($pdo, ['admin', 'staff']);
+        $actor = requireAuth($pdo, ['admin', 'staff']);
         $data = requestData();
         $id = (int)($data['id'] ?? 0);
 
@@ -535,6 +595,16 @@ function handleBorrowingsAction(PDO $pdo, string $action, string $method): bool
                 $isOverdue ? 'danger' : 'warning'
             );
         }
+
+        logAudit(
+            $pdo,
+            $actor,
+            'borrowings',
+            'BORROW_REMIND',
+            "Sent " . ($isOverdue ? 'overdue notice' : 'return reminder') . " email for {$ref} to {$req['borrower_email']}.",
+            'borrowing',
+            (string)$ref
+        );
 
         respond(['ok' => true, 'message' => "Email reminder sent to {$req['borrower_email']}."]);
     }

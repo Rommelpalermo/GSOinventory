@@ -41,7 +41,7 @@ function handleUsersAction(PDO $pdo, string $action, string $method): bool
     }
 
     if ($action === 'users-create' && $method === 'POST') {
-        requireAuth($pdo, ['admin']);
+        $admin = requireAuth($pdo, ['admin']);
         $data = requestData();
         $name = trim((string)($data['name'] ?? ''));
         $employeeId = strtoupper(trim((string)($data['employeeId'] ?? '')));
@@ -94,6 +94,16 @@ function handleUsersAction(PDO $pdo, string $action, string $method): bool
              <p><strong>Login Email:</strong> " . htmlspecialchars($email, ENT_QUOTES, 'UTF-8') . "<br />
              <strong>ID Number:</strong> {$safeId}</p>
              <p>Please sign in and update your password from Account Settings.</p>"
+        );
+
+        logAudit(
+            $pdo,
+            $admin,
+            'users',
+            'USER_CREATE',
+            "Created {$role} account for {$name} ({$employeeId}, {$email}).",
+            'user',
+            (string)$newId
         );
 
         respond(['ok' => true, 'id' => $newId, 'message' => "Account for {$name} created successfully."], 201);
@@ -172,6 +182,16 @@ function handleUsersAction(PDO $pdo, string $action, string $method): bool
             throw $e;
         }
 
+        logAudit(
+            $pdo,
+            $admin,
+            'users',
+            'USER_UPDATE',
+            "Updated user #{$id} ({$name}, role: {$role}, status: {$status})" . ($newPassword !== '' ? ' including password reset.' : '.'),
+            'user',
+            (string)$id
+        );
+
         respond(['ok' => true, 'message' => 'User account updated successfully.']);
     }
 
@@ -195,11 +215,25 @@ function handleUsersAction(PDO $pdo, string $action, string $method): bool
             respond(['ok' => false, 'message' => 'Cannot delete a user with active or unreturned borrowed items.'], 409);
         }
 
+        $targetStmt = $pdo->prepare('SELECT name, email, role FROM users WHERE id = ? LIMIT 1');
+        $targetStmt->execute([$id]);
+        $targetUser = $targetStmt->fetch();
+
         $stmt = $pdo->prepare('DELETE FROM users WHERE id = ?');
         $stmt->execute([$id]);
         if ($stmt->rowCount() === 0) {
             respond(['ok' => false, 'message' => 'User account not found.'], 404);
         }
+
+        logAudit(
+            $pdo,
+            $admin,
+            'users',
+            'USER_DELETE',
+            "Deleted {$targetUser['role']} account {$targetUser['name']} ({$targetUser['email']}).",
+            'user',
+            (string)$id
+        );
 
         respond(['ok' => true, 'message' => 'User account deleted successfully.']);
     }

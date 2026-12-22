@@ -55,7 +55,7 @@ function handleItemsAction(PDO $pdo, string $action, string $method): bool
     }
 
     if ($action === 'items-create' && $method === 'POST') {
-        requireAuth($pdo, ['admin', 'staff']);
+        $actor = requireAuth($pdo, ['admin', 'staff']);
         $data = requestData();
 
         $name = trim((string)($data['name'] ?? ''));
@@ -113,11 +113,22 @@ function handleItemsAction(PDO $pdo, string $action, string $method): bool
             throw $e;
         }
 
-        respond(['ok' => true, 'id' => (int)$pdo->lastInsertId(), 'message' => "{$name} added to inventory."], 201);
+        $newItemId = (int)$pdo->lastInsertId();
+        logAudit(
+            $pdo,
+            $actor,
+            'inventory',
+            'ITEM_CREATE',
+            "Added item {$name} ({$code}) in {$location} — stock: {$totalStock}, condition: {$condition}.",
+            'item',
+            $code
+        );
+
+        respond(['ok' => true, 'id' => $newItemId, 'message' => "{$name} added to inventory."], 201);
     }
 
     if ($action === 'items-update' && $method === 'POST') {
-        requireAuth($pdo, ['admin', 'staff']);
+        $actor = requireAuth($pdo, ['admin', 'staff']);
         $data = requestData();
         $id = (int)($data['id'] ?? 0);
 
@@ -200,11 +211,21 @@ function handleItemsAction(PDO $pdo, string $action, string $method): bool
             throw $e;
         }
 
+        logAudit(
+            $pdo,
+            $actor,
+            'inventory',
+            'ITEM_UPDATE',
+            "Updated item {$name} ({$code}) — total: {$totalStock}, available: {$availableStock}, condition: {$condition}, location: {$location}.",
+            'item',
+            $code
+        );
+
         respond(['ok' => true, 'message' => "{$name} updated successfully."]);
     }
 
     if ($action === 'items-obsolete' && $method === 'POST') {
-        requireAuth($pdo, ['admin', 'staff']);
+        $actor = requireAuth($pdo, ['admin', 'staff']);
         $data = requestData();
         $id = (int)($data['id'] ?? 0);
         $markObsolete = (bool)($data['isObsolete'] ?? true);
@@ -222,21 +243,39 @@ function handleItemsAction(PDO $pdo, string $action, string $method): bool
         if ($markObsolete) {
             $upd = $pdo->prepare('UPDATE inventory_items SET is_obsolete = 1, item_condition = "obsolete", quantity_available = 0 WHERE id = ?');
             $upd->execute([$id]);
+            logAudit(
+                $pdo,
+                $actor,
+                'inventory',
+                'ITEM_OBSOLETE',
+                "Marked {$item['item_name']} ({$item['item_code']}) as obsolete.",
+                'item',
+                (string)$item['item_code']
+            );
             respond(['ok' => true, 'message' => "{$item['item_name']} marked as obsolete."]);
         } else {
             $available = max(0, (int)$item['quantity_total'] - (int)$item['quantity_out']);
             $upd = $pdo->prepare('UPDATE inventory_items SET is_obsolete = 0, item_condition = "fair", quantity_available = ? WHERE id = ?');
             $upd->execute([$available, $id]);
+            logAudit(
+                $pdo,
+                $actor,
+                'inventory',
+                'ITEM_RESTORE',
+                "Restored {$item['item_name']} ({$item['item_code']}) to active inventory (available: {$available}).",
+                'item',
+                (string)$item['item_code']
+            );
             respond(['ok' => true, 'message' => "{$item['item_name']} restored to active inventory."]);
         }
     }
 
     if ($action === 'items-delete' && $method === 'POST') {
-        requireAuth($pdo, ['admin']);
+        $admin = requireAuth($pdo, ['admin']);
         $data = requestData();
         $id = (int)($data['id'] ?? 0);
 
-        $stmt = $pdo->prepare('SELECT item_name, quantity_out FROM inventory_items WHERE id = ? LIMIT 1');
+        $stmt = $pdo->prepare('SELECT item_name, item_code, quantity_out FROM inventory_items WHERE id = ? LIMIT 1');
         $stmt->execute([$id]);
         $item = $stmt->fetch();
         if (!$item) {
@@ -254,11 +293,21 @@ function handleItemsAction(PDO $pdo, string $action, string $method): bool
 
         $del = $pdo->prepare('DELETE FROM inventory_items WHERE id = ?');
         $del->execute([$id]);
+        logAudit(
+            $pdo,
+            $admin,
+            'inventory',
+            'ITEM_DELETE',
+            "Permanently deleted item {$item['item_name']} ({$item['item_code']}) from inventory.",
+            'item',
+            (string)$item['item_code']
+        );
         respond(['ok' => true, 'message' => "{$item['item_name']} has been deleted from inventory."]);
     }
 
     if ($action === 'items-export-csv' && $method === 'GET') {
-        requireAuth($pdo, ['admin', 'staff']);
+        $actor = requireAuth($pdo, ['admin', 'staff']);
+        logAudit($pdo, $actor, 'inventory', 'ITEM_EXPORT_CSV', 'Downloaded inventory catalog CSV export.', 'inventory', null);
         $filename = 'gso_inventory_' . date('Ymd_His') . '.csv';
         header('Content-Type: text/csv; charset=utf-8');
         header("Content-Disposition: attachment; filename=\"{$filename}\"");
@@ -368,7 +417,7 @@ function handleItemsAction(PDO $pdo, string $action, string $method): bool
     }
 
     if ($action === 'items-import-csv' && $method === 'POST') {
-        requireAuth($pdo, ['admin', 'staff']);
+        $actor = requireAuth($pdo, ['admin', 'staff']);
 
         if (empty($_FILES['file']) || !is_uploaded_file($_FILES['file']['tmp_name'])) {
             respond(['ok' => false, 'message' => 'Please select a CSV file to upload.'], 422);
@@ -576,6 +625,17 @@ function handleItemsAction(PDO $pdo, string $action, string $method): bool
         }
 
         fclose($handle);
+
+        $uploadedName = (string)($_FILES['file']['name'] ?? 'upload.csv');
+        logAudit(
+            $pdo,
+            $actor,
+            'inventory',
+            'ITEM_IMPORT_CSV',
+            "Imported CSV '{$uploadedName}': {$created} added, {$updated} updated, {$skipped} skipped.",
+            'inventory',
+            $uploadedName
+        );
 
         respond([
             'ok' => true,

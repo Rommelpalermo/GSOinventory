@@ -80,7 +80,7 @@ function handleNotificationsAction(PDO $pdo, string $action, string $method): bo
     }
 
     if ($action === 'smtp-settings' && $method === 'POST') {
-        requireAuth($pdo, ['admin']);
+        $admin = requireAuth($pdo, ['admin']);
         $data = requestData();
 
         $pairs = [
@@ -103,6 +103,16 @@ function handleNotificationsAction(PDO $pdo, string $action, string $method): bo
         foreach ($pairs as $k => $v) {
             $stmt->execute([$k, $v]);
         }
+
+        logAudit(
+            $pdo,
+            $admin,
+            'settings',
+            'SMTP_UPDATE',
+            'Updated SMTP mail configuration (enabled: ' . ($pairs['smtp_enabled'] === '1' ? 'yes' : 'no') . ', host: ' . ($pairs['smtp_host'] ?: 'none') . ').',
+            'smtp',
+            null
+        );
 
         respond(['ok' => true, 'message' => 'SMTP settings saved successfully.']);
     }
@@ -129,6 +139,16 @@ function handleNotificationsAction(PDO $pdo, string $action, string $method): bo
             'logged' => "SMTP is currently disabled; test email recorded in Email Logs for {$recipient}.",
             default => "SMTP send failed ({$result['error']}); recorded in Email Logs.",
         };
+
+        logAudit(
+            $pdo,
+            $admin,
+            'settings',
+            'SMTP_TEST',
+            "Sent test email to {$recipient} (status: {$result['status']}).",
+            'smtp',
+            $recipient
+        );
 
         respond([
             'ok' => $result['status'] !== 'failed',

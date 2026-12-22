@@ -160,6 +160,9 @@
           <a class="nav-item" href="#reports" data-view="reports" data-roles="admin,staff">
             <i data-lucide="file-spreadsheet"></i><span>Inventory Reports</span>
           </a>
+          <a class="nav-item" href="#audit" data-view="audit" data-roles="admin">
+            <i data-lucide="scroll-text"></i><span>Audit Trail</span>
+          </a>
           <a class="nav-item" href="#notifications" data-view="notifications" data-roles="admin,staff,faculty,student">
             <i data-lucide="bell"></i><span>Notifications &amp; Email</span>
             <span class="nav-badge" id="navUnreadBadge" hidden>0</span>
@@ -730,6 +733,85 @@
                   </label>
                   <button class="btn btn-secondary" type="submit"><i data-lucide="mail-check"></i>Send Test Email</button>
                 </form>
+              </div>
+            </div>
+          </section>
+
+          <!-- ===== VIEW 7B: AUDIT TRAIL (ADMIN ONLY) ===== -->
+          <section class="view" id="view-audit" hidden>
+            <div class="page-header">
+              <div>
+                <p class="eyebrow">SECURITY &amp; ACCOUNTABILITY</p>
+                <h2>System Audit Trail</h2>
+                <p class="muted">Read-only chronological log of sign-ins, inventory updates, borrowing actions, user changes, and exports.</p>
+              </div>
+              <div class="header-actions">
+                <button class="btn btn-secondary" id="refreshAuditBtn" type="button">
+                  <i data-lucide="refresh-cw"></i>Refresh
+                </button>
+                <a class="btn btn-primary" id="auditExportCsvBtn" href="api.php?action=audit-logs-csv" target="_blank">
+                  <i data-lucide="download"></i>Export Audit CSV
+                </a>
+              </div>
+            </div>
+
+            <div class="stat-grid" id="auditStatsGrid"></div>
+
+            <div class="toolbar card">
+              <label class="search-box">
+                <i data-lucide="search"></i>
+                <input id="auditSearch" type="search" placeholder="Search actor, action, item code, reference, description, or IP..." />
+              </label>
+              <select id="auditModuleFilter" aria-label="Filter by module">
+                <option value="all">All Modules</option>
+                <option value="auth">Authentication</option>
+                <option value="inventory">Inventory</option>
+                <option value="borrowings">Borrowings</option>
+                <option value="users">Users</option>
+                <option value="reports">Reports</option>
+                <option value="settings">Settings</option>
+              </select>
+              <select id="auditRoleFilter" aria-label="Filter by role">
+                <option value="all">All Roles</option>
+                <option value="admin">Admin</option>
+                <option value="staff">Staff</option>
+                <option value="faculty">Faculty</option>
+                <option value="student">Student</option>
+                <option value="system">System / Guest</option>
+              </select>
+              <label class="date-filter"><span>From</span><input id="auditDateFrom" type="date" /></label>
+              <label class="date-filter"><span>To</span><input id="auditDateTo" type="date" /></label>
+              <button class="btn btn-secondary" id="applyAuditFiltersBtn" type="button">Apply</button>
+            </div>
+
+            <div class="card table-card">
+              <div class="card-header">
+                <div>
+                  <h3>Activity Log</h3>
+                  <p class="muted" id="auditCountCaption">Showing 0 events</p>
+                </div>
+                <span class="badge info"><i data-lucide="shield-check"></i>Tamper-Evident Read-Only Log</span>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Timestamp</th>
+                      <th>Actor</th>
+                      <th>Module</th>
+                      <th>Action</th>
+                      <th>Target / Ref</th>
+                      <th>Details</th>
+                      <th>IP Address</th>
+                    </tr>
+                  </thead>
+                  <tbody id="auditTableBody"></tbody>
+                </table>
+              </div>
+              <div class="empty-state" id="auditEmpty" hidden>
+                <i data-lucide="scroll-text"></i>
+                <h3>No audit records match</h3>
+                <p>Try widening the date range or clearing your filters.</p>
               </div>
             </div>
           </section>

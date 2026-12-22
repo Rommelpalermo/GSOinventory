@@ -1087,6 +1087,15 @@ button, input, select, textarea {
   color: var(--purple);
 }
 
+.badge.module-pill,
+.badge.system {
+  background: var(--slate-soft);
+  color: #334155;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-size: 0.7rem;
+}
+
 /* ==================== TABLES ==================== */
 .table-card {
   overflow: hidden;

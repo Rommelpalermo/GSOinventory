@@ -184,6 +184,27 @@ function initializeSchema(PDO $pdo, array $config): void
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
     );
 
+    $pdo->exec(
+        'CREATE TABLE IF NOT EXISTS audit_logs (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            user_id INT UNSIGNED NULL,
+            actor_name VARCHAR(120) NOT NULL,
+            actor_role VARCHAR(30) NOT NULL DEFAULT "system",
+            actor_email VARCHAR(150) NULL,
+            module VARCHAR(40) NOT NULL,
+            action VARCHAR(80) NOT NULL,
+            entity_type VARCHAR(40) NULL,
+            entity_id VARCHAR(60) NULL,
+            description TEXT NOT NULL,
+            ip_address VARCHAR(64) NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            INDEX idx_audit_created (created_at),
+            INDEX idx_audit_module (module),
+            INDEX idx_audit_action (action),
+            INDEX idx_audit_user (user_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+    );
+
     seedDefaultSettings($pdo, $config);
     seedDefaultUsers($pdo);
     seedDefaultItems($pdo);

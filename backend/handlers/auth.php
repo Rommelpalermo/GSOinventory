@@ -27,6 +27,15 @@ function handleAuthAction(PDO $pdo, string $action, string $method): bool
         $user = $stmt->fetch();
 
         if (!$user || !password_verify($password, $user['password_hash'])) {
+            logAudit(
+                $pdo,
+                ['name' => $identity, 'role' => 'system', 'email' => $identity],
+                'auth',
+                'LOGIN_FAILED',
+                "Failed sign-in attempt for identity '{$identity}'.",
+                'user',
+                $identity
+            );
             respond(['ok' => false, 'message' => 'Invalid email/ID number or password.'], 401);
         }
         if ($user['status'] !== 'active') {
@@ -37,6 +46,16 @@ function handleAuthAction(PDO $pdo, string $action, string $method): bool
         session_regenerate_id(true);
         $_SESSION['user_id'] = (int)$user['id'];
         unset($user['password_hash']);
+
+        logAudit(
+            $pdo,
+            $user,
+            'auth',
+            'LOGIN',
+            "{$user['name']} ({$user['role']}) signed in.",
+            'user',
+            (string)$user['id']
+        );
 
         respond(['ok' => true, 'user' => $user]);
     }
@@ -115,10 +134,31 @@ function handleAuthAction(PDO $pdo, string $action, string $method): bool
         );
 
         $user = currentUser($pdo);
+        logAudit(
+            $pdo,
+            $user,
+            'auth',
+            'REGISTER',
+            "Registered new {$role} account for {$name} ({$idNumber}, {$email}).",
+            'user',
+            (string)$newId
+        );
         respond(['ok' => true, 'user' => $user, 'message' => 'Account registered successfully!'], 201);
     }
 
     if ($action === 'logout' && $method === 'POST') {
+        $actor = currentUser($pdo);
+        if ($actor) {
+            logAudit(
+                $pdo,
+                $actor,
+                'auth',
+                'LOGOUT',
+                "{$actor['name']} signed out.",
+                'user',
+                (string)$actor['id']
+            );
+        }
         startAppSession();
         $_SESSION = [];
         if (ini_get('session.use_cookies')) {
@@ -159,7 +199,17 @@ function handleAuthAction(PDO $pdo, string $action, string $method): bool
             throw $e;
         }
 
-        respond(['ok' => true, 'user' => currentUser($pdo), 'message' => 'Profile updated successfully.']);
+        $updatedUser = currentUser($pdo);
+        logAudit(
+            $pdo,
+            $updatedUser,
+            'auth',
+            'PROFILE_UPDATE',
+            "Updated account profile details for {$name}.",
+            'user',
+            (string)$user['id']
+        );
+        respond(['ok' => true, 'user' => $updatedUser, 'message' => 'Profile updated successfully.']);
     }
 
     if ($action === 'change-password' && $method === 'POST') {
@@ -182,6 +232,16 @@ function handleAuthAction(PDO $pdo, string $action, string $method): bool
 
         $upd = $pdo->prepare('UPDATE users SET password_hash = ? WHERE id = ?');
         $upd->execute([password_hash($newPassword, PASSWORD_DEFAULT), (int)$user['id']]);
+
+        logAudit(
+            $pdo,
+            $user,
+            'auth',
+            'PASSWORD_CHANGE',
+            "{$user['name']} changed their account password.",
+            'user',
+            (string)$user['id']
+        );
 
         respond(['ok' => true, 'message' => 'Password changed successfully.']);
     }

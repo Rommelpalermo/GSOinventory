@@ -129,8 +129,18 @@ function handleReportsAction(PDO $pdo, string $action, string $method): bool
     }
 
     if ($action === 'reports-csv' && $method === 'GET') {
-        requireAuth($pdo, ['admin', 'staff']);
+        $actor = requireAuth($pdo, ['admin', 'staff']);
         $type = strtolower(trim((string)($_GET['type'] ?? 'inventory')));
+
+        logAudit(
+            $pdo,
+            $actor,
+            'reports',
+            'REPORT_EXPORT_CSV',
+            "Exported {$type} report as CSV.",
+            'report',
+            $type
+        );
 
         header('Content-Type: text/csv; charset=utf-8');
         $filename = $type === 'borrowings'

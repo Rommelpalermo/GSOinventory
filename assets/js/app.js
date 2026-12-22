@@ -14,6 +14,7 @@ import { initBorrowings, loadBorrowings, loadRequestFormItems } from './borrowin
 import { initUsers, loadUsers } from './users.js';
 import { initReports, loadReports } from './reports.js';
 import { initNotifications, loadNotifications, updateUnreadIndicators } from './notifications.js';
+import { initAudit, loadAuditLogs } from './audit.js';
 
 const VIEW_TITLES = {
   dashboard: 'Dashboard',
@@ -22,6 +23,7 @@ const VIEW_TITLES = {
   request: 'Request Equipment',
   users: 'Manage Users',
   reports: 'Inventory Reports',
+  audit: 'Audit Trail',
   notifications: 'Notifications & Email',
   settings: 'Account Settings',
 };
@@ -64,6 +66,7 @@ async function navigate(view, options = {}) {
   else if (view === 'request') await loadRequestFormItems(options.preselectItemId || null);
   else if (view === 'users') await loadUsers();
   else if (view === 'reports') await loadReports();
+  else if (view === 'audit') await loadAuditLogs();
   else if (view === 'notifications') await loadNotifications();
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -241,6 +244,7 @@ async function bootstrap() {
 
   initUsers();
   initReports();
+  initAudit();
   initNotifications();
 
   try {

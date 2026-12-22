@@ -112,3 +112,45 @@ function formatReadableDate(?string $datetime): string
     $dt = date_create($datetime);
     return $dt ? $dt->format('M j, Y g:i A') : $datetime;
 }
+
+function getClientIp(): string
+{
+    $forwarded = trim((string)($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''));
+    if ($forwarded !== '') {
+        $parts = explode(',', $forwarded);
+        return substr(trim($parts[0]), 0, 64);
+    }
+    return substr(trim((string)($_SERVER['REMOTE_ADDR'] ?? 'unknown')), 0, 64);
+}
+
+function logAudit(
+    PDO $pdo,
+    ?array $actor,
+    string $module,
+    string $action,
+    string $description,
+    ?string $entityType = null,
+    ?string $entityId = null
+): void {
+    try {
+        $stmt = $pdo->prepare(
+            'INSERT INTO audit_logs
+             (user_id, actor_name, actor_role, actor_email, module, action, entity_type, entity_id, description, ip_address)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        );
+        $stmt->execute([
+            isset($actor['id']) ? (int)$actor['id'] : null,
+            (string)($actor['name'] ?? 'Guest / System'),
+            (string)($actor['role'] ?? 'system'),
+            isset($actor['email']) ? (string)$actor['email'] : null,
+            $module,
+            strtoupper($action),
+            $entityType,
+            $entityId !== null ? (string)$entityId : null,
+            $description,
+            getClientIp(),
+        ]);
+    } catch (Throwable $e) {
+        // Never block primary operations if audit logging encounters an unexpected error.
+    }
+}

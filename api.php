@@ -10,6 +10,7 @@ require_once __DIR__ . '/backend/handlers/items.php';
 require_once __DIR__ . '/backend/handlers/borrowings.php';
 require_once __DIR__ . '/backend/handlers/reports.php';
 require_once __DIR__ . '/backend/handlers/notifications.php';
+require_once __DIR__ . '/backend/handlers/audit.php';
 
 $config = require __DIR__ . '/backend/config.php';
 
@@ -43,6 +44,9 @@ try {
         exit;
     }
     if (handleNotificationsAction($pdo, $action, $method)) {
+        exit;
+    }
+    if (handleAuditAction($pdo, $action, $method)) {
         exit;
     }
 
