@@ -78,7 +78,7 @@ function wrapEmailTemplate(string $subject, string $recipientName, string $conte
 <head><meta charset="UTF-8" /><title>{$safeSubject}</title></head>
 <body style="margin:0;padding:24px;background:#f4f7f6;font-family:Arial,Helvetica,sans-serif;color:#1e293b;">
   <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;">
-    <div style="background:#0f5132;color:#ffffff;padding:20px 24px;">
+    <div style="background:#cf0a0a;color:#ffffff;padding:20px 24px;">
       <h2 style="margin:0;font-size:18px;">Trimex Colleges Inc. — General Services Office</h2>
       <p style="margin:4px 0 0;font-size:13px;opacity:0.9;">Equipment Inventory &amp; Borrowing System</p>
     </div>
