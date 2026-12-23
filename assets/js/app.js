@@ -15,12 +15,14 @@ import { initUsers, loadUsers } from './users.js';
 import { initReports, loadReports } from './reports.js';
 import { initNotifications, loadNotifications, updateUnreadIndicators } from './notifications.js';
 import { initAudit, loadAuditLogs } from './audit.js';
+import { initPurchaseOrders, loadPurchaseOrders } from './purchaseOrders.js';
 
 const VIEW_TITLES = {
   dashboard: 'Dashboard',
   catalog: 'Equipment Catalog',
   borrowings: 'Borrowing & Returns',
   request: 'Request Equipment',
+  purchaseOrders: 'Purchase Orders',
   users: 'Manage Users',
   reports: 'Inventory Reports',
   audit: 'Audit Trail',
@@ -64,6 +66,7 @@ async function navigate(view, options = {}) {
   else if (view === 'catalog') await loadCatalog();
   else if (view === 'borrowings') await loadBorrowings();
   else if (view === 'request') await loadRequestFormItems(options.preselectItemId || null);
+  else if (view === 'purchaseOrders') await loadPurchaseOrders();
   else if (view === 'users') await loadUsers();
   else if (view === 'reports') await loadReports();
   else if (view === 'audit') await loadAuditLogs();
@@ -245,6 +248,7 @@ async function bootstrap() {
   initUsers();
   initReports();
   initAudit();
+  initPurchaseOrders();
   initNotifications();
 
   try {

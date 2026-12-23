@@ -17,7 +17,7 @@ function buildAuditFilterQuery(): array
         $like = "%{$q}%";
         array_push($params, $like, $like, $like, $like, $like, $like);
     }
-    if ($module !== '' && $module !== 'all' && in_array($module, ['auth', 'inventory', 'borrowings', 'users', 'reports', 'settings'], true)) {
+    if ($module !== '' && $module !== 'all' && in_array($module, ['auth', 'inventory', 'borrowings', 'purchase_orders', 'users', 'reports', 'settings'], true)) {
         $where[] = 'module = ?';
         $params[] = $module;
     }

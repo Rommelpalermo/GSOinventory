@@ -205,6 +205,32 @@ function initializeSchema(PDO $pdo, array $config): void
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
     );
 
+    $pdo->exec(
+        'CREATE TABLE IF NOT EXISTS purchase_orders (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            po_number VARCHAR(30) NOT NULL UNIQUE,
+            item_id INT UNSIGNED NULL,
+            item_code VARCHAR(50) NULL,
+            item_name VARCHAR(150) NOT NULL,
+            supplier_name VARCHAR(150) NOT NULL,
+            quantity INT UNSIGNED NOT NULL DEFAULT 1,
+            unit_name VARCHAR(50) NOT NULL DEFAULT "PC",
+            unit_price DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+            total_amount DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+            status ENUM("draft", "pending", "approved", "received", "cancelled") NOT NULL DEFAULT "pending",
+            expected_date DATE NULL,
+            received_at DATETIME NULL,
+            remarks TEXT NULL,
+            created_by INT UNSIGNED NULL,
+            created_by_name VARCHAR(120) NULL,
+            approved_by INT UNSIGNED NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            INDEX idx_po_status (status),
+            INDEX idx_po_item (item_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+    );
+
     seedDefaultSettings($pdo, $config);
     seedDefaultUsers($pdo);
     seedDefaultItems($pdo);

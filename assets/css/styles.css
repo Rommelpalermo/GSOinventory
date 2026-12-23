@@ -1162,7 +1162,7 @@ input[type='checkbox'] {
   white-space: nowrap;
 }
 
-.badge.excellent, .badge.returned, .badge.active, .badge.sent, .badge.success {
+.badge.excellent, .badge.returned, .badge.received, .badge.active, .badge.sent, .badge.success {
   background: var(--success-soft);
   color: var(--success);
 }
@@ -1182,7 +1182,7 @@ input[type='checkbox'] {
   color: var(--red);
 }
 
-.badge.obsolete, .badge.cancelled, .badge.student {
+.badge.obsolete, .badge.cancelled, .badge.draft, .badge.student {
   background: var(--slate-soft);
   color: #475569;
 }

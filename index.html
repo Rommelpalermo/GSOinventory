@@ -186,6 +186,9 @@
         <a class="nav-item" href="#request" data-view="request" data-roles="admin,staff,faculty,student">
           <i data-lucide="send"></i><span>Request Equipment</span>
         </a>
+        <a class="nav-item" href="#purchaseOrders" data-view="purchaseOrders" data-roles="admin,staff">
+          <i data-lucide="shopping-cart"></i><span>Purchase Orders</span>
+        </a>
         <a class="nav-item" href="#users" data-view="users" data-roles="admin">
           <i data-lucide="users"></i><span>Manage Users</span>
         </a>
@@ -465,6 +468,68 @@
                 <li>Please inspect items before pickup and return them on or before the expected return date.</li>
               </ul>
             </aside>
+          </div>
+        </section>
+
+        <!-- ===== VIEW 4B: PURCHASE ORDERS (ADMIN & STAFF) ===== -->
+        <section class="view" id="view-purchaseOrders" hidden>
+          <div class="page-header">
+            <div>
+              <p class="eyebrow">PROCUREMENT &amp; RESTOCKING</p>
+              <h2>Purchase Orders</h2>
+              <p class="muted">Create procurement orders, track deliveries, and automatically restock linked inventory items when received.</p>
+            </div>
+            <div class="header-actions">
+              <a class="btn btn-secondary" href="api.php?action=purchase-orders-csv" target="_blank">
+                <i data-lucide="download"></i>Export PO CSV
+              </a>
+              <button class="btn btn-primary" id="openCreatePoBtn" type="button">
+                <i data-lucide="plus"></i>New Purchase Order
+              </button>
+            </div>
+          </div>
+
+          <div class="stat-grid" id="poStatsGrid"></div>
+
+          <div class="toolbar card">
+            <div class="status-pills" id="poStatusTabs">
+              <button type="button" class="pill-btn active" data-postatus="all">All</button>
+              <button type="button" class="pill-btn" data-postatus="pending">Pending</button>
+              <button type="button" class="pill-btn" data-postatus="approved">Approved</button>
+              <button type="button" class="pill-btn" data-postatus="draft">Draft</button>
+              <button type="button" class="pill-btn" data-postatus="received">Received</button>
+              <button type="button" class="pill-btn" data-postatus="cancelled">Cancelled</button>
+            </div>
+            <label class="search-box compact">
+              <i data-lucide="search"></i>
+              <input id="poSearch" type="search" placeholder="Search PO #, supplier, or item..." />
+            </label>
+          </div>
+
+          <div class="card table-card">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>PO Number</th>
+                    <th>Supplier</th>
+                    <th>Item / Supply</th>
+                    <th>Qty</th>
+                    <th>Unit Price</th>
+                    <th>Total</th>
+                    <th>Expected / Received</th>
+                    <th>Status</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="poTableBody"></tbody>
+              </table>
+            </div>
+            <div class="empty-state" id="poEmpty" hidden>
+              <i data-lucide="shopping-cart"></i>
+              <h3>No purchase orders found</h3>
+              <p>Click <strong>New Purchase Order</strong> to create a restocking order.</p>
+            </div>
           </div>
         </section>
 
@@ -829,6 +894,7 @@
               <option value="auth">Authentication</option>
               <option value="inventory">Inventory</option>
               <option value="borrowings">Borrowings</option>
+              <option value="purchase_orders">Purchase Orders</option>
               <option value="users">Users</option>
               <option value="reports">Reports</option>
               <option value="settings">Settings</option>
@@ -1158,6 +1224,77 @@
           <button class="btn btn-primary" type="submit" id="csvImportSubmitBtn">
             <i data-lucide="upload"></i>Upload &amp; Import CSV
           </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create Purchase Order Modal -->
+  <div class="modal-backdrop" id="poModal" hidden>
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3>New Purchase Order</h3>
+        <button class="icon-btn" type="button" data-close-modal="poModal"><i data-lucide="x"></i></button>
+      </div>
+      <form id="poForm" class="modal-body">
+        <label class="field">
+          <span>Link to Existing Inventory Item (auto-restocks when marked Received)</span>
+          <select id="poItemSelect">
+            <option value="">— Custom / New Item (not linked) —</option>
+          </select>
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Supplier Name *</span>
+            <input id="poSupplier" type="text" required placeholder="e.g., National Book Store / Metro Supplies" />
+          </label>
+          <label class="field">
+            <span>Initial Status *</span>
+            <select id="poStatus" required>
+              <option value="pending" selected>Pending Approval</option>
+              <option value="draft">Draft</option>
+            </select>
+          </label>
+        </div>
+        <div class="field-row three">
+          <label class="field">
+            <span>Item Description *</span>
+            <input id="poItemName" type="text" required placeholder="e.g., COPY PAPER #20, A4" />
+          </label>
+          <label class="field">
+            <span>Item Code</span>
+            <input id="poItemCode" type="text" placeholder="e.g., SUP0000029" />
+          </label>
+          <label class="field">
+            <span>Unit *</span>
+            <input id="poUnit" type="text" required value="PC" placeholder="PC, REAM, BOX" />
+          </label>
+        </div>
+        <div class="field-row four">
+          <label class="field">
+            <span>Quantity *</span>
+            <input id="poQuantity" type="number" min="1" value="1" required />
+          </label>
+          <label class="field">
+            <span>Unit Price (PHP) *</span>
+            <input id="poUnitPrice" type="number" min="0" step="0.01" value="0.00" required />
+          </label>
+          <label class="field">
+            <span>Total Amount</span>
+            <input id="poTotalPreview" type="text" readonly value="PHP 0.00" />
+          </label>
+          <label class="field">
+            <span>Expected Delivery</span>
+            <input id="poExpectedDate" type="date" />
+          </label>
+        </div>
+        <label class="field">
+          <span>Remarks / Procurement Notes</span>
+          <textarea id="poRemarks" rows="2" placeholder="Delivery instructions, quotation reference, or department notes..."></textarea>
+        </label>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" type="button" data-close-modal="poModal">Cancel</button>
+          <button class="btn btn-primary" type="submit"><i data-lucide="shopping-cart"></i>Create Purchase Order</button>
         </div>
       </form>
     </div>
